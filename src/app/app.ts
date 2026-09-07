@@ -1,11 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { MenuComponent } from './componentes/menu/menu'; // Asegúrate de que la ruta a tu carpeta componentes sea correcta
+import { MenuComponent } from './componentes/menu/menu'; // Cámbialo por:
+// import { Menu } from './componentes/menu/menu';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, MenuComponent], // Agregamos el menú aquí
+  imports: [RouterOutlet, MenuComponent], // Y cámbialo aquí también a: [RouterOutlet, Menu]
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
