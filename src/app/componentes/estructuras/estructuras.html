@@ -1,0 +1,75 @@
+<div style="padding: 20px; color: white;">
+  <h2>Gestión de Estructuras Físicas</h2>
+
+  <!-- FORMULARIO CRUD -->
+  <div style="background-color: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
+    <h3>{{ editando ? 'Editar Estructura' : 'Nueva Estructura' }}</h3>
+    
+    <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+      <input type="text" [(ngModel)]="estructuraActual.nombre" placeholder="Nombre (Ej. Bodega Sur)" style="padding: 8px; border-radius: 4px;">
+      <input type="text" [(ngModel)]="estructuraActual.tipo" placeholder="Tipo (Ej. Silo)" style="padding: 8px; border-radius: 4px;">
+      <input type="number" [(ngModel)]="estructuraActual.latitud" placeholder="Latitud" style="padding: 8px; border-radius: 4px;">
+      <input type="number" [(ngModel)]="estructuraActual.longitud" placeholder="Longitud" style="padding: 8px; border-radius: 4px;">
+      
+      <select [(ngModel)]="estructuraActual.estado_riesgo" style="padding: 8px; border-radius: 4px;">
+        <option value="Sin Riesgo">Sin Riesgo</option>
+        <option value="Precaucion">Precaución</option>
+        <option value="Peligro">Peligro Crítico</option>
+      </select>
+    </div>
+
+    <!-- Agregamos type="button" y ($event) -->
+    <button 
+      type="button" 
+      (click)="guardar($event)" 
+      [disabled]="!estructuraActual.nombre || !estructuraActual.tipo"
+      [style.opacity]="(!estructuraActual.nombre || !estructuraActual.tipo) ? '0.5' : '1'"
+      style="padding: 10px 15px; background-color: #4CAF50; color: white; border: none; cursor: pointer; border-radius: 4px;">
+      {{ editando ? 'Actualizar' : 'Guardar' }}
+    </button>
+    
+    @if (editando) {
+      <!-- También le ponemos type="button" al de cancelar -->
+      <button 
+        type="button" 
+        (click)="limpiarFormulario()" 
+        style="margin-left: 10px; padding: 10px 15px; background-color: #666; color: white; border: none; cursor: pointer; border-radius: 4px;">
+        Cancelar
+      </button>
+    }
+  
+  <!-- TABLA DE DATOS -->
+  <table border="1" style="width: 100%; text-align: left; border-collapse: collapse; background-color: #1e1e1e;">
+    <thead style="background-color: #333;">
+      <tr>
+        <th style="padding: 10px;">ID</th>
+        <th style="padding: 10px;">Nombre</th>
+        <th style="padding: 10px;">Tipo</th>
+        <th style="padding: 10px;">Coordenadas</th>
+        <th style="padding: 10px;">Estado de Riesgo</th>
+        <th style="padding: 10px;">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (est of listaEstructuras; track $index) {
+        <tr>
+          <td style="padding: 10px;">{{ est.id }}</td>
+          <td style="padding: 10px;">{{ est.nombre }}</td>
+          <td style="padding: 10px;">{{ est.tipo }}</td>
+          <td style="padding: 10px;">{{ est.latitud }}, {{ est.longitud }}</td>
+          <td style="padding: 10px;">
+            <span style="background-color: #17a2b8; padding: 5px; border-radius: 5px;">{{ est.estado_riesgo }}</span>
+          </td>
+          <td style="padding: 10px;">
+            <button (click)="editar(est)" style="margin-right: 5px; background-color: #ffc107; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">✏️</button>
+            <button (click)="eliminar(est.id)" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">🗑️</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6" style="padding: 15px; text-align: center;">No hay estructuras registradas aún.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
