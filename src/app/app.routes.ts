@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { EstructurasComponent } from './componentes/estructuras/estructuras';
-import { InicioComponent } from './componentes/inicio/inicio'; // <--- Importamos el nuevo inicio
+import { InicioComponent } from './componentes/inicio/inicio';
+import { LoginComponent } from './componentes/login/login'; // <--- Importamos el login
 
 export const routes: Routes = [
+  { path: 'login', component: LoginComponent }, // <--- Agregamos la ruta
   { path: 'inicio', component: InicioComponent },
   { path: 'estructuras', component: EstructurasComponent },
-  { path: '', redirectTo: '/inicio', pathMatch: 'full' } // <--- Ahora redirige a inicio
+  { path: '', redirectTo: '/login', pathMatch: 'full' } // <--- Ahora redirigimos al login por defecto
 ];

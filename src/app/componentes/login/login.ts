@@ -1,0 +1,59 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router'; // <--- Importamos el enrutador
+import { AuthService } from '../../servicios/auth.service';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './login.html',
+  styleUrl: './login.scss'
+})
+export class LoginComponent {
+  private authService = inject(AuthService);
+  private router = inject(Router); // <--- Lo inyectamos aquí
+
+  modoRegistro = false; 
+  usuario = { nombre: '', email: '', password: '' };
+  mensaje = '';
+
+  cambiarModo() {
+    this.modoRegistro = !this.modoRegistro;
+    this.mensaje = '';
+  }
+
+  enviar() {
+    if (this.modoRegistro) {
+      // FLUJO DE REGISTRO
+      this.authService.registrar(this.usuario).subscribe({
+        next: () => {
+          this.mensaje = '¡Registro exitoso! Ahora puedes iniciar sesión.';
+          this.modoRegistro = false; // Vuelve a la pantalla de login
+        },
+        error: (err) => {
+          console.error('Error:', err);
+          this.mensaje = 'Error al registrar. Revisa que el correo no exista ya.';
+        }
+      });
+    } else {
+      // FLUJO DE LOGIN DEFINITIVO
+      const credenciales = { email: this.usuario.email, password: this.usuario.password };
+      
+      this.authService.login(credenciales).subscribe({
+        next: (respuesta: any) => {
+          // 1. Guardamos el Token seguro y el nombre en el navegador
+          localStorage.setItem('siref_token', respuesta.access_token);
+          localStorage.setItem('siref_nombre', respuesta.nombre);
+          
+          // 2. Redirigimos al usuario directamente al Dashboard
+          this.router.navigate(['/inicio']);
+        },
+        error: (err) => {
+          console.error('Error de login:', err);
+          this.mensaje = 'Correo o contraseña incorrectos.';
+        }
+      });
+    }
+  }
+}

@@ -1,0 +1,97 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: #0f172a; /* Fondo oscuro que hace juego con el menú */
+  color: white;
+  position: fixed; /* Este truco cubre toda la pantalla tapando el app-menu */
+  top: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 1000; 
+}
+
+.login-box {
+  background: #1e293b;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: white;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.btn-principal {
+  width: 100%;
+  padding: 12px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+  
+  &:hover { background: #2563eb; }
+}
+
+.btn-google {
+  width: 100%;
+  padding: 10px;
+  background: white;
+  color: #333;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 500;
+  
+  img { width: 20px; }
+}
+
+.divider {
+  margin: 20px 0;
+  color: #94a3b8;
+  position: relative;
+  
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 42%;
+    height: 1px;
+    background: #334155;
+  }
+  &::before { left: 0; }
+  &::after { right: 0; }
+}
+
+.toggle-text {
+  margin-top: 20px;
+  color: #94a3b8;
+  font-size: 14px;
+  
+  a {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: bold;
+    &:hover { text-decoration: underline; }
+  }
+}
