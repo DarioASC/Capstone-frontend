@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router'; // <--- Importamos el enrutador
+import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../servicios/auth.service';
 
 @Component({
@@ -10,13 +10,31 @@ import { AuthService } from '../../servicios/auth.service';
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private authService = inject(AuthService);
-  private router = inject(Router); // <--- Lo inyectamos aquí
+  private router = inject(Router);
+  private route = inject(ActivatedRoute); // <-- Nos permite leer la URL (?token=...)
 
   modoRegistro = false; 
   usuario = { nombre: '', email: '', password: '' };
   mensaje = '';
+
+  // ESTO ATRAPA A GOOGLE CUANDO VUELVE
+  ngOnInit() {
+    // Solución al TS7006 y TS2571 agregando explícitamente (params: any)
+    this.route.queryParams.subscribe((params: any) => {
+      if (params['token']) {
+        localStorage.setItem('siref_token', params['token']);
+        localStorage.setItem('siref_nombre', params['nombre'] || 'Usuario Google');
+        this.router.navigate(['/inicio']);
+      }
+    });
+  }
+
+  // ESTA FUNCIÓN INICIA EL VIAJE
+  loginConGoogle() {
+    window.location.href = 'http://localhost:3000/usuarios/google';
+  }
 
   cambiarModo() {
     this.modoRegistro = !this.modoRegistro;
