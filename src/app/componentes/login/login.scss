@@ -95,3 +95,42 @@ input {
     &:hover { text-decoration: underline; }
   }
 }
+
+/* --- Accesibilidad: Indicador visual al navegar con TAB --- */
+input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 3px solid #3b82f6; /* Borde azul brillante muy notorio */
+  outline-offset: 2px;
+}
+
+/* Estilos para el texto legal */
+.legal-box {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  gap: 10px;
+  margin-bottom: 15px;
+  background: rgba(59, 130, 246, 0.1);
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  
+  input[type="checkbox"] {
+    width: auto;
+    margin-top: 3px;
+    cursor: pointer;
+  }
+
+  label {
+    font-size: 11px;
+    color: #cbd5e1;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+}
+
+/* Efecto visual cuando el botón está deshabilitado por no aceptar términos */
+button:disabled {
+  background: #475569;
+  cursor: not-allowed;
+  opacity: 0.7;
+}

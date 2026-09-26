@@ -4,13 +4,28 @@
     <p style="color: #94a3b8; margin-bottom: 25px;">Panel SRIFE</p>
 
     <form (submit)="enviar(); $event.preventDefault()">
+      
+      <!-- Input de Nombre (Solo visible en Registro) -->
       @if (modoRegistro) {
         <input type="text" [(ngModel)]="usuario.nombre" name="nombre" placeholder="Nombre completo" required>
       }
+      
+      <!-- Inputs comunes para Login y Registro -->
       <input type="email" [(ngModel)]="usuario.email" name="email" placeholder="Correo electrónico" required>
       <input type="password" [(ngModel)]="usuario.password" name="password" placeholder="Contraseña" required>
       
-      <button type="submit" class="btn-principal">
+      <!-- CHECKBOX DE PRIVACIDAD LEY CHILENA (Abajo de la contraseña, solo en Registro) -->
+      @if (modoRegistro) {
+        <div class="legal-box">
+          <input type="checkbox" id="terminos" [(ngModel)]="usuario.acepta_terminos" name="terminos" required>
+          <label for="terminos">
+            Acepto los Términos de Uso y autorizo el tratamiento de mis datos personales (nombre, correo y ubicación geográfica) exclusivamente para fines de autenticación, gestión de riesgos estructurales y operatividad del sistema SRIFE, en conformidad con la legislación vigente de protección de datos en Chile.
+          </label>
+        </div>
+      }
+      
+      <!-- El botón se deshabilita si está en modo registro y no ha aceptado los términos -->
+      <button type="submit" class="btn-principal" [disabled]="modoRegistro && !usuario.acepta_terminos">
         {{ modoRegistro ? 'Registrarse' : 'Entrar' }}
       </button>
     </form>

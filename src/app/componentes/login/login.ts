@@ -16,7 +16,7 @@ export class LoginComponent implements OnInit {
   private route = inject(ActivatedRoute); // <-- Nos permite leer la URL (?token=...)
 
   modoRegistro = false; 
-  usuario = { nombre: '', email: '', password: '' };
+  usuario = { nombre: '', email: '', password: '', acepta_terminos: false };
   mensaje = '';
 
   // ESTO ATRAPA A GOOGLE CUANDO VUELVE
