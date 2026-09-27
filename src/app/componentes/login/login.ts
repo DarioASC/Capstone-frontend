@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../servicios/auth.service';
@@ -17,7 +17,7 @@ export class LoginComponent implements OnInit {
 
   modoRegistro = false; 
   usuario = { nombre: '', email: '', password: '', acepta_terminos: false };
-  mensaje = '';
+  mensaje = signal('');
 
   // ESTO ATRAPA A GOOGLE CUANDO VUELVE
   ngOnInit() {
@@ -38,7 +38,7 @@ export class LoginComponent implements OnInit {
 
   cambiarModo() {
     this.modoRegistro = !this.modoRegistro;
-    this.mensaje = '';
+    this.mensaje.set('');
   }
 
   enviar() {
@@ -46,12 +46,12 @@ export class LoginComponent implements OnInit {
       // FLUJO DE REGISTRO
       this.authService.registrar(this.usuario).subscribe({
         next: () => {
-          this.mensaje = '¡Registro exitoso! Ahora puedes iniciar sesión.';
+          this.mensaje.set('¡Registro exitoso! Ahora puedes iniciar sesión.');
           this.modoRegistro = false; // Vuelve a la pantalla de login
         },
         error: (err) => {
           console.error('Error:', err);
-          this.mensaje = 'Error al registrar. Revisa que el correo no exista ya.';
+          this.mensaje.set('Error al registrar. Revisa que el correo no exista ya.');
         }
       });
     } else {
@@ -69,7 +69,7 @@ export class LoginComponent implements OnInit {
         },
         error: (err) => {
           console.error('Error de login:', err);
-          this.mensaje = 'Correo o contraseña incorrectos.';
+          this.mensaje.set('Correo o contraseña incorrectos.');
         }
       });
     }

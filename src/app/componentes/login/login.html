@@ -3,7 +3,7 @@
     <h2>{{ modoRegistro ? 'Crear Cuenta' : 'Iniciar Sesión' }}</h2>
     <p style="color: #94a3b8; margin-bottom: 25px;">Panel SRIFE</p>
 
-    <form (submit)="enviar(); $event.preventDefault()">
+    <form (ngSubmit)="enviar()">
       
       <!-- Input de Nombre (Solo visible en Registro) -->
       @if (modoRegistro) {
@@ -30,7 +30,7 @@
       </button>
     </form>
 
-    <p style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje }}</p>
+    <p style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje() }}</p>
 
     <div class="divider">o</div>
     
