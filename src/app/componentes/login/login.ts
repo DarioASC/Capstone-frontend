@@ -19,16 +19,56 @@ export class LoginComponent implements OnInit {
   usuario = { nombre: '', email: '', password: '', acepta_terminos: false };
   mensaje = signal('');
 
+  // --- Estado para exigir el checklist de términos también a usuarios de Google ---
+  esperandoConsentimientoGoogle = signal(false);
+  private tokenPendienteGoogle = '';
+  private nombrePendienteGoogle = '';
+  private emailPendienteGoogle = '';
+
   // ESTO ATRAPA A GOOGLE CUANDO VUELVE
   ngOnInit() {
     // Solución al TS7006 y TS2571 agregando explícitamente (params: any)
     this.route.queryParams.subscribe((params: any) => {
       if (params['token']) {
+        // Si el usuario (nuevo o antiguo) todavía no ha aceptado los términos,
+        // no lo dejamos entrar directo: primero debe marcar el checklist.
+        if (params['requiereTerminos'] === 'true') {
+          this.tokenPendienteGoogle = params['token'];
+          this.nombrePendienteGoogle = params['nombre'] || 'Usuario Google';
+          this.emailPendienteGoogle = params['email'] || '';
+          this.esperandoConsentimientoGoogle.set(true);
+          return;
+        }
+
         localStorage.setItem('siref_token', params['token']);
         localStorage.setItem('siref_nombre', params['nombre'] || 'Usuario Google');
         this.router.navigate(['/inicio']);
       }
     });
+  }
+
+  // El usuario de Google marca el checklist y confirma
+  aceptarTerminosGoogle() {
+    this.authService.aceptarTerminos(this.emailPendienteGoogle).subscribe({
+      next: () => {
+        localStorage.setItem('siref_token', this.tokenPendienteGoogle);
+        localStorage.setItem('siref_nombre', this.nombrePendienteGoogle);
+        this.esperandoConsentimientoGoogle.set(false);
+        this.router.navigate(['/inicio']);
+      },
+      error: () => {
+        this.mensaje.set('No pudimos registrar tu aceptación de términos. Intenta nuevamente.');
+      }
+    });
+  }
+
+  // El usuario de Google rechaza: no se le deja entrar y se descarta el token pendiente
+  cancelarConsentimientoGoogle() {
+    this.tokenPendienteGoogle = '';
+    this.nombrePendienteGoogle = '';
+    this.emailPendienteGoogle = '';
+    this.esperandoConsentimientoGoogle.set(false);
+    this.router.navigate(['/login']);
   }
 
   // ESTA FUNCIÓN INICIA EL VIAJE

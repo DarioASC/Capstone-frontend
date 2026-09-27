@@ -6,12 +6,12 @@
     <h3>{{ editando ? 'Editar Estructura' : 'Nueva Estructura' }}</h3>
     
     <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
-      <input type="text" [(ngModel)]="estructuraActual.nombre" placeholder="Nombre (Ej. Bodega Sur)" style="padding: 8px; border-radius: 4px;">
-      <input type="text" [(ngModel)]="estructuraActual.tipo" placeholder="Tipo (Ej. Silo)" style="padding: 8px; border-radius: 4px;">
-      <input type="number" [(ngModel)]="estructuraActual.latitud" placeholder="Latitud" style="padding: 8px; border-radius: 4px;">
-      <input type="number" [(ngModel)]="estructuraActual.longitud" placeholder="Longitud" style="padding: 8px; border-radius: 4px;">
+      <input type="text" [(ngModel)]="estructuraActual.nombre" placeholder="Nombre (Ej. Bodega Sur)" aria-label="Nombre de la estructura" style="padding: 8px; border-radius: 4px;">
+      <input type="text" [(ngModel)]="estructuraActual.tipo" placeholder="Tipo (Ej. Silo)" aria-label="Tipo de estructura" style="padding: 8px; border-radius: 4px;">
+      <input type="number" [(ngModel)]="estructuraActual.latitud" placeholder="Latitud" aria-label="Latitud" style="padding: 8px; border-radius: 4px;">
+      <input type="number" [(ngModel)]="estructuraActual.longitud" placeholder="Longitud" aria-label="Longitud" style="padding: 8px; border-radius: 4px;">
       
-      <select [(ngModel)]="estructuraActual.estado_riesgo" style="padding: 8px; border-radius: 4px;">
+      <select [(ngModel)]="estructuraActual.estado_riesgo" aria-label="Estado de riesgo" style="padding: 8px; border-radius: 4px;">
         <option value="Sin Riesgo">Sin Riesgo</option>
         <option value="Precaucion">Precaución</option>
         <option value="Peligro">Peligro Crítico</option>
@@ -61,8 +61,8 @@
             <span style="background-color: #17a2b8; padding: 5px; border-radius: 5px;">{{ est.estado_riesgo }}</span>
           </td>
           <td style="padding: 10px;">
-            <button (click)="editar(est)" style="margin-right: 5px; background-color: #ffc107; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">✏️</button>
-            <button (click)="eliminar(est.id)" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">🗑️</button>
+            <button (click)="editar(est)" aria-label="Editar estructura {{ est.nombre }}" style="margin-right: 5px; background-color: #ffc107; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">✏️</button>
+            <button (click)="eliminar(est.id)" aria-label="Eliminar estructura {{ est.nombre }}" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">🗑️</button>
           </td>
         </tr>
       } @empty {

@@ -19,6 +19,12 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/login`, credenciales);
   }
 
+  // Usado cuando un usuario entra por primera vez con Google y aún no ha
+  // marcado el checklist de términos y protección de datos.
+  aceptarTerminos(email: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/aceptar-terminos`, { email });
+  }
+
   // --- NUEVAS FUNCIONES PARA LEER EL TOKEN (TIPO ENTRA ID) ---
 
   obtenerDatosDelToken(): any {

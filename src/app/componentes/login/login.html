@@ -1,5 +1,26 @@
 <div class="login-container">
   <div class="login-box">
+
+    @if (esperandoConsentimientoGoogle()) {
+      <!-- CHECKLIST DE TÉRMINOS PARA USUARIOS QUE ENTRAN POR GOOGLE -->
+      <h2>Un último paso</h2>
+      <p style="color: #94a3b8; margin-bottom: 25px;">Antes de continuar, necesitamos tu autorización.</p>
+
+      <div class="legal-box">
+        <input type="checkbox" id="terminos-google" [(ngModel)]="usuario.acepta_terminos" name="terminos-google">
+        <label for="terminos-google">
+          Acepto los Términos de Uso y autorizo el tratamiento de mis datos personales (nombre y correo electrónico entregados por Google) exclusivamente para fines de autenticación y de asociar mi cuenta a las inspecciones, fotografías y diagnósticos que registre dentro del sistema SRIFE, en conformidad con la legislación vigente de protección de datos en Chile.
+        </label>
+      </div>
+
+      <button type="button" class="btn-principal" [disabled]="!usuario.acepta_terminos" (click)="aceptarTerminosGoogle()">
+        Aceptar y continuar
+      </button>
+      <button type="button" class="btn-google" style="margin-top: 10px;" (click)="cancelarConsentimientoGoogle()">
+        Cancelar
+      </button>
+    } @else {
+
     <h2>{{ modoRegistro ? 'Crear Cuenta' : 'Iniciar Sesión' }}</h2>
     <p style="color: #94a3b8; margin-bottom: 25px;">Panel SRIFE</p>
 
@@ -7,19 +28,19 @@
       
       <!-- Input de Nombre (Solo visible en Registro) -->
       @if (modoRegistro) {
-        <input type="text" [(ngModel)]="usuario.nombre" name="nombre" placeholder="Nombre completo" required>
+        <input type="text" [(ngModel)]="usuario.nombre" name="nombre" placeholder="Nombre completo" aria-label="Nombre completo" required>
       }
       
       <!-- Inputs comunes para Login y Registro -->
-      <input type="email" [(ngModel)]="usuario.email" name="email" placeholder="Correo electrónico" required>
-      <input type="password" [(ngModel)]="usuario.password" name="password" placeholder="Contraseña" required>
+      <input type="email" [(ngModel)]="usuario.email" name="email" placeholder="Correo electrónico" aria-label="Correo electrónico" required>
+      <input type="password" [(ngModel)]="usuario.password" name="password" placeholder="Contraseña" aria-label="Contraseña" required>
       
       <!-- CHECKBOX DE PRIVACIDAD LEY CHILENA (Abajo de la contraseña, solo en Registro) -->
       @if (modoRegistro) {
         <div class="legal-box">
           <input type="checkbox" id="terminos" [(ngModel)]="usuario.acepta_terminos" name="terminos" required>
           <label for="terminos">
-            Acepto los Términos de Uso y autorizo el tratamiento de mis datos personales (nombre, correo y ubicación geográfica) exclusivamente para fines de autenticación, gestión de riesgos estructurales y operatividad del sistema SRIFE, en conformidad con la legislación vigente de protección de datos en Chile.
+            Acepto los Términos de Uso y autorizo el tratamiento de mis datos personales (nombre, correo electrónico y contraseña encriptada) exclusivamente para fines de autenticación y de asociar mi cuenta a las inspecciones, fotografías y diagnósticos que registre dentro del sistema SRIFE, en conformidad con la legislación vigente de protección de datos en Chile.
           </label>
         </div>
       }
@@ -51,5 +72,8 @@
         {{ modoRegistro ? 'Inicia sesión aquí' : 'Regístrate' }}
       </a>
     </p>
+
+    } <!-- fin @else vista normal de login/registro -->
+
   </div>
 </div>

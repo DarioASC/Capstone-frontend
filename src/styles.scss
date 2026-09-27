@@ -1,1 +1,33 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* --- Accesibilidad global: indicador visual al navegar con TAB ---
+   Antes esta regla solo vivía en login.scss (encapsulada al componente).
+   Al estar aquí, en el stylesheet global, aplica a toda la app (menú, dashboard, CRUDs, etc). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* --- Skip link: permite saltar el menú lateral con un solo TAB ---
+   Oculto por defecto, visible solo cuando el usuario lo enfoca con teclado. */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: #3b82f6;
+  color: white;
+  padding: 10px 16px;
+  z-index: 2000;
+  border-radius: 0 0 6px 0;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.skip-link:focus {
+  top: 0;
+}
