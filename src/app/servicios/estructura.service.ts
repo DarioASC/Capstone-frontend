@@ -1,33 +1,54 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
+export interface TipoEstructura {
+  id: number;
+  nombre: string;
+}
+
+// Forma en que el backend devuelve una estructura (el tipo viene como objeto).
 export interface Estructura {
   id?: number;
   nombre: string;
-  tipo: string;
+  tipo_estructura: TipoEstructura | null;
   latitud: number;
   longitud: number;
   estado_riesgo: string;
 }
 
+// Lo que se envía al crear o editar: el tipo va como id.
+export interface EstructuraPayload {
+  nombre: string;
+  tipo_estructura_id: number | null;
+  latitud: number;
+  longitud: number;
+  estado_riesgo: string;
+}
+
+// El token JWT se adjunta solo gracias a authInterceptor.
 @Injectable({ providedIn: 'root' })
 export class EstructuraService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:3000/estructuras';
+  private tiposUrl = 'http://localhost:3000/tipos-estructura';
 
   obtenerEstructuras() {
     return this.http.get<Estructura[]>(this.apiUrl);
   }
 
-  // NUEVAS FUNCIONES CRUD:
-  crearEstructura(estructura: Estructura) {
+  obtenerTipos() {
+    return this.http.get<TipoEstructura[]>(this.tiposUrl);
+  }
+
+  crearEstructura(estructura: EstructuraPayload) {
     return this.http.post<Estructura>(this.apiUrl, estructura);
   }
 
-  actualizarEstructura(id: number, estructura: Estructura) {
+  actualizarEstructura(id: number, estructura: EstructuraPayload) {
     return this.http.put<Estructura>(`${this.apiUrl}/${id}`, estructura);
   }
 
+  // Baja lógica: el backend la marca como inactiva, no borra la fila.
   eliminarEstructura(id: number) {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
