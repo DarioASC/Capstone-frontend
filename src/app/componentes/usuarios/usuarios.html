@@ -1,0 +1,118 @@
+<section class="usuarios">
+  <h2>Gestión de Usuarios y Roles</h2>
+
+  <!-- Avisos: role="status"/"alert" hacen que los lectores de pantalla los anuncien solos -->
+  <p class="aviso ok" role="status">{{ mensaje() }}</p>
+  @if (error()) {
+    <p class="aviso error" role="alert">{{ error() }}</p>
+  }
+
+  <!-- FORMULARIO (crear / editar) -->
+  <form class="panel" (ngSubmit)="guardar()">
+    <h3>{{ editando ? 'Editar usuario' : 'Nuevo usuario corporativo' }}</h3>
+
+    <div class="campos">
+      <div class="campo">
+        <label for="u-nombre">Nombre completo</label>
+        <input id="u-nombre" name="nombre" type="text" [(ngModel)]="form.nombre" required>
+      </div>
+
+      <div class="campo">
+        <label for="u-email">Correo electrónico</label>
+        <input id="u-email" name="email" type="email" [(ngModel)]="form.email" [disabled]="editando" required>
+      </div>
+
+      <div class="campo">
+        <label for="u-password">{{ editando ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</label>
+        <input id="u-password" name="password" type="password" [(ngModel)]="form.password"
+               autocomplete="new-password" aria-describedby="u-password-ayuda">
+        <small id="u-password-ayuda">Mínimo 8 caracteres.</small>
+      </div>
+
+      <div class="campo">
+        <label for="u-tipo">Tipo de cuenta</label>
+        <select id="u-tipo" name="tipo_usuario" [(ngModel)]="form.tipo_usuario" (ngModelChange)="alCambiarTipo()">
+          <option value="INTERNO">Interno (equipo propio)</option>
+          <option value="EXTERNO_INVITADO">Invitado externo (auditor / contratista)</option>
+          @if (editando) {
+            <option value="EXTERNO_CLIENTE">Cliente externo (sin rol)</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="u-rol">Rol</label>
+        <select id="u-rol" name="rol" [(ngModel)]="form.rol" [disabled]="esCliente" [required]="!esCliente">
+          @if (esCliente) {
+            <option value="">Sin rol (cliente externo)</option>
+          }
+          @for (r of ROLES; track r) {
+            <option [value]="r">{{ r }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="acciones-form">
+      <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
+        {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear usuario') }}
+      </button>
+      @if (editando) {
+        <button type="button" class="btn secundario" (click)="limpiarFormulario()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  <!-- TABLA -->
+  <div class="tabla-scroll">
+    <table>
+      <caption class="solo-lectores">Lista de usuarios registrados en SRIFE</caption>
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Correo</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Acceso</th>
+          <th scope="col">Términos</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of usuarios(); track u.id) {
+          <tr [class.inactivo]="!u.activo">
+            <td>{{ u.id }}</td>
+            <td>{{ u.nombre }} @if (u.id === miId) { <em>(tú)</em> }</td>
+            <td>{{ u.email }}</td>
+            <td>{{ etiquetaTipo(u.tipo_usuario) }}</td>
+            <td>{{ u.rol ?? 'Sin rol' }}</td>
+            <td>{{ u.con_password ? 'Contraseña' : '' }}{{ u.con_password && u.con_google ? ' + ' : '' }}{{ u.con_google ? 'Google' : '' }}</td>
+            <td>{{ u.acepta_terminos ? 'Aceptados' : 'Pendientes' }}</td>
+            <td>
+              <span class="etiqueta" [class.on]="u.activo">{{ u.activo ? 'Activo' : 'Desactivado' }}</span>
+            </td>
+            <td class="acciones">
+              <button type="button" class="btn mini editar" (click)="editar(u)"
+                      [attr.aria-label]="'Editar a ' + u.nombre">Editar</button>
+              @if (u.id !== miId) {
+                @if (u.activo) {
+                  <button type="button" class="btn mini peligro" (click)="desactivar(u)"
+                          [attr.aria-label]="'Desactivar a ' + u.nombre">Desactivar</button>
+                } @else {
+                  <button type="button" class="btn mini ok" (click)="reactivar(u)"
+                          [attr.aria-label]="'Reactivar a ' + u.nombre">Reactivar</button>
+                }
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9" class="vacio">{{ cargando() ? 'Cargando usuarios…' : 'No hay usuarios registrados.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

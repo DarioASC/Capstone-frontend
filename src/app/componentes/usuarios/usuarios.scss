@@ -1,0 +1,42 @@
+.usuarios { color: white; padding: 20px; }
+h2 { margin-top: 0; }
+
+.aviso { margin: 8px 0; font-weight: bold; min-height: 1.2em; }
+.aviso.ok { color: #4caf50; }
+.aviso.error { color: #f87171; }
+
+.panel { background: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+.panel h3 { margin-top: 0; }
+
+.campos { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
+.campo label { font-size: 0.85rem; color: #cbd5e1; }
+.campo small { font-size: 0.75rem; color: #94a3b8; }
+.campo input, .campo select { padding: 8px; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: white; }
+.campo input:disabled, .campo select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.acciones-form { display: flex; gap: 10px; }
+
+.btn { border: none; border-radius: 4px; cursor: pointer; color: white; padding: 10px 15px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primario { background: #4caf50; }
+.btn.secundario { background: #666; }
+.btn.mini { padding: 5px 10px; font-size: 0.85rem; margin-right: 5px; }
+.btn.editar { background: #d69e00; color: #111; }
+.btn.peligro { background: #dc3545; }
+.btn.ok { background: #16a34a; }
+
+.tabla-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #1e1e1e; text-align: left; }
+th, td { padding: 10px; border: 1px solid #444; }
+thead { background: #333; }
+tr.inactivo td { opacity: 0.55; }
+tr.inactivo td.acciones { opacity: 1; }
+td.vacio { text-align: center; padding: 15px; }
+td.acciones { white-space: nowrap; }
+
+.etiqueta { padding: 4px 8px; border-radius: 5px; background: #6b7280; font-size: 0.85rem; }
+.etiqueta.on { background: #17a2b8; }
+
+// Solo para lectores de pantalla (oculto visualmente)
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -1,0 +1,57 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+// Forma en que el backend devuelve un usuario al panel admin
+// (nunca incluye contraseña ni id de Google, solo si tiene esos métodos de acceso).
+export interface UsuarioAdmin {
+  id: number;
+  nombre: string;
+  email: string;
+  tipo_usuario: 'INTERNO' | 'EXTERNO_CLIENTE' | 'EXTERNO_INVITADO';
+  rol: string | null;
+  activo: boolean;
+  acepta_terminos: boolean;
+  fecha_aceptacion_terminos: string | null;
+  fecha_creacion: string;
+  con_password: boolean;
+  con_google: boolean;
+}
+
+export interface UsuarioNuevo {
+  nombre: string;
+  email: string;
+  password: string;
+  tipo_usuario: string;
+  rol: string | null;
+}
+
+export interface UsuarioCambios {
+  nombre?: string;
+  tipo_usuario?: string;
+  rol?: string | null;
+  activo?: boolean;
+  password?: string;
+}
+
+// El token JWT se adjunta solo gracias a authInterceptor.
+@Injectable({ providedIn: 'root' })
+export class UsuarioService {
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:3000/usuarios';
+
+  listar() {
+    return this.http.get<UsuarioAdmin[]>(this.apiUrl);
+  }
+
+  crear(usuario: UsuarioNuevo) {
+    return this.http.post<UsuarioAdmin>(`${this.apiUrl}/corporativo`, usuario);
+  }
+
+  actualizar(id: number, cambios: UsuarioCambios) {
+    return this.http.put<UsuarioAdmin>(`${this.apiUrl}/${id}`, cambios);
+  }
+
+  desactivar(id: number) {
+    return this.http.delete<UsuarioAdmin>(`${this.apiUrl}/${id}`);
+  }
+}

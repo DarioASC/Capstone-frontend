@@ -29,6 +29,12 @@ export class LoginComponent implements OnInit {
   ngOnInit() {
     // Solución al TS7006 y TS2571 agregando explícitamente (params: any)
     this.route.queryParams.subscribe((params: any) => {
+      // Google nos devuelve este aviso si un administrador desactivó la cuenta.
+      if (params['error'] === 'cuenta-desactivada') {
+        this.mensaje.set('Tu cuenta está desactivada. Contacta a un administrador.');
+        return;
+      }
+
       if (params['token']) {
         // Si el usuario (nuevo o antiguo) todavía no ha aceptado los términos,
         // no lo dejamos entrar directo: primero debe marcar el checklist.
@@ -109,7 +115,12 @@ export class LoginComponent implements OnInit {
         },
         error: (err) => {
           console.error('Error de login:', err);
-          this.mensaje.set('Correo o contraseña incorrectos.');
+          const msg = err?.error?.message;
+          this.mensaje.set(
+            typeof msg === 'string' && msg.includes('desactivada')
+              ? msg
+              : 'Correo o contraseña incorrectos.'
+          );
         }
       });
     }

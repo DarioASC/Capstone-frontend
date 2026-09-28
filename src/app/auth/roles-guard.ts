@@ -24,6 +24,16 @@ export const rolesGuard: CanActivateFn = (route, state) => {
     return false; // Bloquea el paso
   }
 
+  // 4. Si la ruta exige un rol concreto (ej: 'admin') y el usuario no lo tiene, también se bloquea.
+  // Los clientes externos no tienen rol (null), así que nunca pasan una ruta que pida rol.
+  const rolesPermitidos = route.data['rolesPermitidos'] as Array<string> | undefined;
+  const rol = authService.obtenerRol();
+  if (rolesPermitidos && (!rol || !rolesPermitidos.includes(rol))) {
+    alert('Acceso Denegado: Tu rol no tiene permiso para ver esta sección.');
+    router.navigate(['/inicio']);
+    return false;
+  }
+
   // Si pasó todas las pruebas, le abrimos la puerta
   return true;
 };

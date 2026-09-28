@@ -1,0 +1,179 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { UsuarioService, UsuarioAdmin, UsuarioCambios } from '../../servicios/usuario.service';
+import { AuthService } from '../../servicios/auth.service';
+
+interface FormUsuario {
+  nombre: string;
+  email: string;
+  password: string;
+  tipo_usuario: string;
+  rol: string;
+}
+
+@Component({
+  selector: 'app-usuarios',
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: './usuarios.html',
+  styleUrl: './usuarios.scss'
+})
+export class UsuariosComponent implements OnInit {
+  private usuarioService = inject(UsuarioService);
+  private authService = inject(AuthService);
+
+  readonly ROLES = ['admin', 'supervisor', 'inspector'];
+
+  // Estado que cambia dentro de callbacks HTTP: va en signals para que la
+  // pantalla se actualice al instante (la app no usa zone.js).
+  usuarios = signal<UsuarioAdmin[]>([]);
+  cargando = signal(true);
+  guardando = signal(false);
+  mensaje = signal('');
+  error = signal('');
+  editandoId = signal<number | null>(null);
+
+  form: FormUsuario = this.formVacio();
+
+  // Id del admin logueado: se usa para no ofrecerle desactivarse a sí mismo.
+  miId: number | null = this.authService.obtenerDatosDelToken()?.sub ?? null;
+
+  ngOnInit() {
+    this.cargar();
+  }
+
+  private formVacio(): FormUsuario {
+    return { nombre: '', email: '', password: '', tipo_usuario: 'INTERNO', rol: 'inspector' };
+  }
+
+  private textoError(err: any, porDefecto: string): string {
+    const m = err?.error?.message;
+    return Array.isArray(m) ? m.join(' ') : (m || porDefecto);
+  }
+
+  cargar() {
+    this.usuarioService.listar().subscribe({
+      next: (datos) => {
+        this.usuarios.set(datos);
+        this.cargando.set(false);
+      },
+      error: (err) => {
+        this.error.set(this.textoError(err, 'No se pudo cargar la lista de usuarios.'));
+        this.cargando.set(false);
+      }
+    });
+  }
+
+  etiquetaTipo(tipo: string): string {
+    switch (tipo) {
+      case 'INTERNO': return 'Interno';
+      case 'EXTERNO_CLIENTE': return 'Cliente externo';
+      case 'EXTERNO_INVITADO': return 'Invitado externo';
+      default: return tipo;
+    }
+  }
+
+  get esCliente(): boolean {
+    return this.form.tipo_usuario === 'EXTERNO_CLIENTE';
+  }
+
+  get editando(): boolean {
+    return this.editandoId() !== null;
+  }
+
+  // El formulario es válido según el modo (crear / editar).
+  get formularioValido(): boolean {
+    const f = this.form;
+    if (!f.nombre.trim()) return false;
+    if (!this.esCliente && !f.rol) return false;
+    if (!this.editando) {
+      return !!f.email.trim() && f.password.length >= 8;
+    }
+    return !f.password || f.password.length >= 8; // en edición la contraseña es opcional
+  }
+
+  alCambiarTipo() {
+    // Regla Entra ID: el cliente externo va sin rol.
+    if (this.esCliente) {
+      this.form.rol = '';
+    } else if (!this.form.rol) {
+      this.form.rol = 'inspector';
+    }
+  }
+
+  guardar() {
+    if (!this.formularioValido || this.guardando()) return;
+    this.mensaje.set('');
+    this.error.set('');
+    this.guardando.set(true);
+
+    const id = this.editandoId();
+    if (id === null) {
+      this.usuarioService.crear({
+        nombre: this.form.nombre.trim(),
+        email: this.form.email.trim(),
+        password: this.form.password,
+        tipo_usuario: this.form.tipo_usuario,
+        rol: this.form.rol
+      }).subscribe({
+        next: (u) => this.terminar(`Usuario ${u.nombre} creado correctamente.`),
+        error: (err) => this.fallar(err, 'No se pudo crear el usuario.')
+      });
+    } else {
+      const cambios: UsuarioCambios = {
+        nombre: this.form.nombre.trim(),
+        tipo_usuario: this.form.tipo_usuario,
+        rol: this.esCliente ? null : this.form.rol
+      };
+      if (this.form.password) cambios.password = this.form.password;
+
+      this.usuarioService.actualizar(id, cambios).subscribe({
+        next: (u) => this.terminar(`Usuario ${u.nombre} actualizado correctamente.`),
+        error: (err) => this.fallar(err, 'No se pudo actualizar el usuario.')
+      });
+    }
+  }
+
+  private terminar(msg: string) {
+    this.limpiarFormulario();
+    this.guardando.set(false);
+    this.mensaje.set(msg);
+    this.cargar();
+  }
+
+  private fallar(err: any, porDefecto: string) {
+    this.guardando.set(false);
+    this.error.set(this.textoError(err, porDefecto));
+  }
+
+  editar(u: UsuarioAdmin) {
+    this.mensaje.set('');
+    this.error.set('');
+    this.form = { nombre: u.nombre, email: u.email, password: '', tipo_usuario: u.tipo_usuario, rol: u.rol ?? '' };
+    this.editandoId.set(u.id);
+  }
+
+  limpiarFormulario() {
+    this.form = this.formVacio();
+    this.editandoId.set(null);
+  }
+
+  desactivar(u: UsuarioAdmin) {
+    if (!confirm(`¿Desactivar la cuenta de ${u.nombre}? No podrá iniciar sesión hasta que la reactives.`)) return;
+    this.mensaje.set('');
+    this.error.set('');
+    this.usuarioService.desactivar(u.id).subscribe({
+      next: () => { this.mensaje.set(`Cuenta de ${u.nombre} desactivada.`); this.cargar(); },
+      error: (err) => this.error.set(this.textoError(err, 'No se pudo desactivar la cuenta.'))
+    });
+  }
+
+  reactivar(u: UsuarioAdmin) {
+    this.mensaje.set('');
+    this.error.set('');
+    this.usuarioService.actualizar(u.id, { activo: true }).subscribe({
+      next: () => { this.mensaje.set(`Cuenta de ${u.nombre} reactivada.`); this.cargar(); },
+      error: (err) => this.error.set(this.textoError(err, 'No se pudo reactivar la cuenta.'))
+    });
+  }
+}

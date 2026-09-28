@@ -20,6 +20,14 @@
         <span class="text">Estructuras Físicas</span>
       </a>
     </li>
+    @if (esAdminInterno()) {
+      <li>
+        <a routerLink="/usuarios" routerLinkActive="active">
+          <span class="icon">👥</span>
+          <span class="text">Usuarios y Roles</span>
+        </a>
+      </li>
+    }
     <li>
       <a href="#" (click)="$event.preventDefault()">
         <span class="icon">📸</span>
