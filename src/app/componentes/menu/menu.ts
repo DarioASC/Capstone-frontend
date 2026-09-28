@@ -17,4 +17,9 @@ export class MenuComponent {
   esAdminInterno(): boolean {
     return this.authService.obtenerTipoUsuario() === 'INTERNO' && this.authService.obtenerRol() === 'admin';
   }
+
+  // Inspecciones: solo quien tiene un rol operativo (los clientes externos no tienen rol).
+  tieneRolOperativo(): boolean {
+    return ['admin', 'supervisor', 'inspector'].includes(this.authService.obtenerRol() ?? '');
+  }
 }

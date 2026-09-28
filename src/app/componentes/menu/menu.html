@@ -28,12 +28,14 @@
         </a>
       </li>
     }
-    <li>
-      <a href="#" (click)="$event.preventDefault()">
-        <span class="icon">📸</span>
-        <span class="text">Inspecciones IA</span>
-      </a>
-    </li>
+    @if (tieneRolOperativo()) {
+      <li>
+        <a routerLink="/inspecciones" routerLinkActive="active">
+          <span class="icon">📸</span>
+          <span class="text">Inspecciones</span>
+        </a>
+      </li>
+    }
     <li>
       <a href="#" (click)="$event.preventDefault()">
         <span class="icon">⚙️</span>

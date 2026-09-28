@@ -3,6 +3,7 @@ import { EstructurasComponent } from './componentes/estructuras/estructuras';
 import { InicioComponent } from './componentes/inicio/inicio';
 import { LoginComponent } from './componentes/login/login'; 
 import { UsuariosComponent } from './componentes/usuarios/usuarios';
+import { InspeccionesComponent } from './componentes/inspecciones/inspecciones';
 import { rolesGuard } from './auth/roles-guard'; // <--- 1. Importamos el guardián que acabas de crear
 
 export const routes: Routes = [
@@ -25,6 +26,15 @@ export const routes: Routes = [
     data: { tiposPermitidos: ['INTERNO', 'EXTERNO_CLIENTE'] } // <--- Le pasamos las reglas al guardián
   },
   
+  // 5. Inspecciones (RF03 subir foto, RF10 historial): solo usuarios con rol operativo.
+  // Los clientes externos no tienen rol, por lo que el guardián los bloquea.
+  {
+    path: 'inspecciones',
+    component: InspeccionesComponent,
+    canActivate: [rolesGuard],
+    data: { rolesPermitidos: ['admin', 'supervisor', 'inspector'] }
+  },
+
   // 4. Gestión de Usuarios y Roles (RF07): solo INTERNOS con rol admin.
   // (El backend vuelve a exigirlo en cada endpoint: esto es solo la puerta de la pantalla.)
   {

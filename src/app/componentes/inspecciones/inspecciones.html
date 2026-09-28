@@ -1,0 +1,156 @@
+<section class="inspecciones">
+  <h2>Inspecciones de Terreno</h2>
+
+  <!-- Avisos: role="status"/"alert" hacen que los lectores de pantalla los anuncien solos -->
+  <p class="aviso ok" role="status">{{ mensaje() }}</p>
+  @if (error()) {
+    <p class="aviso error" role="alert">{{ error() }}</p>
+  }
+
+  <!-- SUBIDA DE FOTO (solo Inspector y Administrador) -->
+  @if (puedeSubir) {
+    <form class="panel" (ngSubmit)="subir()">
+      <h3>Nueva inspección</h3>
+      <div class="campos">
+        <div class="campo">
+          <label for="i-estructura">Estructura inspeccionada</label>
+          <select id="i-estructura" name="estructura" [(ngModel)]="estructuraSubida">
+            <option [ngValue]="null">Selecciona una estructura…</option>
+            @for (e of estructuras(); track e.id) {
+              <option [ngValue]="e.id">{{ e.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="i-foto">Fotografía (JPG, PNG o WebP, máx. 10 MB)</label>
+          <input id="i-foto" #inputFoto type="file" accept="image/jpeg,image/png,image/webp" (change)="alElegirArchivo($event)">
+        </div>
+
+        @if (vistaPrevia()) {
+          <img class="previa" [src]="vistaPrevia()" alt="Vista previa de la fotografía seleccionada">
+        }
+      </div>
+
+      <button type="submit" class="btn primario" [disabled]="!puedeEnviar">
+        {{ subiendo() ? 'Subiendo…' : 'Registrar inspección' }}
+      </button>
+    </form>
+  }
+
+  <!-- FILTROS DEL HISTORIAL -->
+  <form class="panel" (ngSubmit)="aplicarFiltros()">
+    <h3>Historial de inspecciones</h3>
+    <div class="campos">
+      <div class="campo">
+        <label for="f-desde">Desde</label>
+        <input id="f-desde" name="desde" type="date" [(ngModel)]="filtros.desde">
+      </div>
+      <div class="campo">
+        <label for="f-hasta">Hasta</label>
+        <input id="f-hasta" name="hasta" type="date" [(ngModel)]="filtros.hasta">
+      </div>
+      <div class="campo">
+        <label for="f-estructura">Estructura</label>
+        <select id="f-estructura" name="f-estructura" [(ngModel)]="filtros.estructura_id">
+          <option [ngValue]="null">Todas</option>
+          @for (e of estructuras(); track e.id) {
+            <option [ngValue]="e.id">{{ e.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="f-inspector">Inspector</label>
+        <select id="f-inspector" name="f-inspector" [(ngModel)]="filtros.usuario_id">
+          <option [ngValue]="null">Todos</option>
+          @for (u of inspectores(); track u.id) {
+            <option [ngValue]="u.id">{{ u.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="f-nivel">Nivel de daño</label>
+        <select id="f-nivel" name="f-nivel" [(ngModel)]="filtros.nivel_dano">
+          <option value="">Todos</option>
+          @for (n of NIVELES; track n.valor) {
+            <option [value]="n.valor">{{ n.texto }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="f-estado">Estado</label>
+        <select id="f-estado" name="f-estado" [(ngModel)]="filtros.estado">
+          <option value="">Todos</option>
+          @for (s of ESTADOS; track s.valor) {
+            <option [value]="s.valor">{{ s.texto }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="acciones-form">
+      <button type="submit" class="btn primario">Buscar</button>
+      <button type="button" class="btn secundario" (click)="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+  </form>
+
+  <!-- TABLA -->
+  <div class="tabla-scroll">
+    <table>
+      <caption class="solo-lectores">Historial de inspecciones, {{ resultado().total }} resultados</caption>
+      <thead>
+        <tr>
+          <th scope="col">N°</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Estructura</th>
+          <th scope="col">Inspector</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Nivel de daño</th>
+          <th scope="col">Foto</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of resultado().datos; track i.id) {
+          <tr>
+            <td>{{ i.id }}</td>
+            <td>{{ i.fecha | date:'dd-MM-yyyy HH:mm' }}</td>
+            <td>{{ i.estructura?.nombre ?? '—' }}</td>
+            <td>{{ i.usuario?.nombre ?? '—' }}</td>
+            <td><span class="etiqueta" [class]="'etiqueta e-' + i.estado_procesamiento">{{ etiquetaEstado(i.estado_procesamiento) }}</span></td>
+            <td>{{ etiquetaNivel(i.diagnostico?.nivel_dano) }}{{ i.diagnostico?.validacion_manual ? ' (validado)' : '' }}</td>
+            <td>
+              @if (i.tiene_imagen) {
+                <button type="button" class="btn mini" (click)="alternarFoto(i)"
+                        [attr.aria-expanded]="estaAbierta(i.id)"
+                        [attr.aria-controls]="'foto-' + i.id"
+                        [disabled]="cargandoFoto() === i.id">
+                  {{ cargandoFoto() === i.id ? 'Cargando…' : (estaAbierta(i.id) ? 'Ocultar foto' : 'Ver foto') }}
+                </button>
+              } @else {
+                —
+              }
+            </td>
+          </tr>
+          @if (estaAbierta(i.id)) {
+            <tr class="fila-foto">
+              <td colspan="7" [id]="'foto-' + i.id">
+                <img class="foto" [src]="fotos()[i.id]"
+                     [alt]="'Fotografía de la inspección ' + i.id + ' de ' + (i.estructura?.nombre ?? 'la estructura')">
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td colspan="7" class="vacio">{{ cargando() ? 'Cargando inspecciones…' : 'No hay inspecciones que coincidan con los filtros.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGINACIÓN -->
+  <nav class="paginacion" aria-label="Paginación del historial">
+    <button type="button" class="btn secundario" (click)="irAPagina(resultado().pagina - 1)" [disabled]="resultado().pagina <= 1">Anterior</button>
+    <span>Página {{ resultado().pagina }} de {{ resultado().total_paginas }} ({{ resultado().total }} en total)</span>
+    <button type="button" class="btn secundario" (click)="irAPagina(resultado().pagina + 1)" [disabled]="resultado().pagina >= resultado().total_paginas">Siguiente</button>
+  </nav>
+</section>

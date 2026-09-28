@@ -1,0 +1,43 @@
+.inspecciones { color: white; padding: 20px; }
+h2 { margin-top: 0; }
+
+.aviso { margin: 8px 0; font-weight: bold; min-height: 1.2em; }
+.aviso.ok { color: #4caf50; }
+.aviso.error { color: #f87171; }
+
+.panel { background: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+.panel h3 { margin-top: 0; }
+
+.campos { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; align-items: flex-end; }
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
+.campo label { font-size: 0.85rem; color: #cbd5e1; }
+.campo input, .campo select { padding: 8px; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: white; }
+
+.previa { max-height: 120px; max-width: 200px; border-radius: 6px; border: 1px solid #475569; }
+
+.acciones-form { display: flex; gap: 10px; }
+
+.btn { border: none; border-radius: 4px; cursor: pointer; color: white; padding: 10px 15px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primario { background: #4caf50; }
+.btn.secundario { background: #666; }
+.btn.mini { padding: 5px 10px; font-size: 0.85rem; background: #3b82f6; }
+
+.tabla-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #1e1e1e; text-align: left; }
+th, td { padding: 10px; border: 1px solid #444; }
+thead { background: #333; }
+td.vacio { text-align: center; padding: 15px; }
+.fila-foto td { text-align: center; background: #151515; }
+.foto { max-width: min(480px, 100%); border-radius: 6px; }
+
+.etiqueta { padding: 4px 8px; border-radius: 5px; background: #6b7280; font-size: 0.85rem; }
+.etiqueta.e-PENDIENTE { background: #b45309; }
+.etiqueta.e-PROCESANDO { background: #1d4ed8; }
+.etiqueta.e-COMPLETADO { background: #15803d; }
+.etiqueta.e-ERROR { background: #b91c1c; }
+
+.paginacion { display: flex; gap: 15px; align-items: center; justify-content: center; margin-top: 15px; }
+
+// Solo para lectores de pantalla (oculto visualmente)
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
