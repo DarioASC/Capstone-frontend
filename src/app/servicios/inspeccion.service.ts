@@ -1,6 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
+export interface DiagnosticoResumen {
+  id: number;
+  nivel_dano: string;
+  validacion_manual: boolean;
+  validado_por: string | null;
+}
+
 export interface InspeccionVista {
   id: number;
   fecha: string;
@@ -8,7 +15,17 @@ export interface InspeccionVista {
   estado_procesamiento: string;
   usuario: { id: number; nombre: string } | null;
   estructura: { id: number; nombre: string } | null;
-  diagnostico: { id: number; nivel_dano: string; validacion_manual: boolean } | null;
+  diagnostico: DiagnosticoResumen | null;
+}
+
+// Detalle completo de un diagnóstico (RF11): incluye la justificación de la IA,
+// que el historial no trae para no sobrecargar la tabla.
+export interface DiagnosticoDetalle extends DiagnosticoResumen {
+  inspeccion_id: number;
+  justificacion: string | null;
+  modelo: string | null;
+  analizado_en: string | null;
+  fecha_validacion: string | null;
 }
 
 export interface ResultadoInspecciones {
@@ -66,5 +83,22 @@ export class InspeccionService {
   // (con el interceptor) y luego se muestra desde una URL local temporal.
   imagen(id: number) {
     return this.http.get(`${this.apiUrl}/${id}/imagen`, { responseType: 'blob' });
+  }
+}
+
+// El token JWT se adjunta solo gracias a authInterceptor.
+// RF11: validación manual del diagnóstico por un Supervisor/Administrador.
+@Injectable({ providedIn: 'root' })
+export class DiagnosticoService {
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:3000/diagnosticos';
+
+  obtener(id: number) {
+    return this.http.get<DiagnosticoDetalle>(`${this.apiUrl}/${id}`);
+  }
+
+  // Confirmar es lo mismo que validar mandando el mismo nivel_dano que ya tenía.
+  validar(id: number, nivelDano: string) {
+    return this.http.put<DiagnosticoDetalle>(`${this.apiUrl}/${id}`, { nivel_dano: nivelDano });
   }
 }

@@ -106,6 +106,9 @@
           <th scope="col">Estado</th>
           <th scope="col">Nivel de daño</th>
           <th scope="col">Foto</th>
+          @if (puedeValidar) {
+            <th scope="col">Validación</th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -116,7 +119,12 @@
             <td>{{ i.estructura?.nombre ?? '—' }}</td>
             <td>{{ i.usuario?.nombre ?? '—' }}</td>
             <td><span class="etiqueta" [class]="'etiqueta e-' + i.estado_procesamiento">{{ etiquetaEstado(i.estado_procesamiento) }}</span></td>
-            <td>{{ etiquetaNivel(i.diagnostico?.nivel_dano) }}{{ i.diagnostico?.validacion_manual ? ' (validado)' : '' }}</td>
+            <td>
+              {{ etiquetaNivel(i.diagnostico?.nivel_dano) }}
+              @if (i.diagnostico?.validacion_manual) {
+                <span class="marca-validado">✓ validado{{ i.diagnostico?.validado_por ? ' por ' + i.diagnostico?.validado_por : '' }}</span>
+              }
+            </td>
             <td>
               @if (i.tiene_imagen) {
                 <button type="button" class="btn mini" (click)="alternarFoto(i)"
@@ -129,18 +137,76 @@
                 —
               }
             </td>
+            @if (puedeValidar) {
+              <td>
+                @if (i.diagnostico) {
+                  <button type="button" class="btn mini validar" (click)="abrirValidacion(i)"
+                          [attr.aria-expanded]="estaValidando(i.id)"
+                          [attr.aria-controls]="'validar-' + i.id">
+                    {{ i.diagnostico.validacion_manual ? 'Revisar de nuevo' : 'Validar' }}
+                  </button>
+                } @else {
+                  —
+                }
+              </td>
+            }
           </tr>
           @if (estaAbierta(i.id)) {
             <tr class="fila-foto">
-              <td colspan="7" [id]="'foto-' + i.id">
+              <td [attr.colspan]="puedeValidar ? 8 : 7" [id]="'foto-' + i.id">
                 <img class="foto" [src]="fotos()[i.id]"
                      [alt]="'Fotografía de la inspección ' + i.id + ' de ' + (i.estructura?.nombre ?? 'la estructura')">
               </td>
             </tr>
           }
+          @if (puedeValidar && estaValidando(i.id)) {
+            <tr class="fila-validacion">
+              <td [attr.colspan]="puedeValidar ? 8 : 7" [id]="'validar-' + i.id">
+                <div class="panel-validacion">
+                  <h4>Validar diagnóstico de la inspección #{{ i.id }}</h4>
+
+                  @if (cargandoDetalle()) {
+                    <p>Cargando justificación de la IA…</p>
+                  } @else if (detalleDiagnostico(); as detalle) {
+                    <p class="justificacion">
+                      <strong>Justificación de la IA:</strong>
+                      {{ detalle.justificacion ?? 'No se registró una justificación para este análisis.' }}
+                    </p>
+                    @if (detalle.validacion_manual) {
+                      <p class="ya-validado">Ya fue validado{{ detalle.validado_por ? ' por ' + detalle.validado_por : '' }}
+                        el {{ detalle.fecha_validacion | date:'dd-MM-yyyy HH:mm' }}. Puedes revisarlo de nuevo si corresponde.</p>
+                    }
+                  }
+
+                  <div class="campos">
+                    <div class="campo">
+                      <label [for]="'nivel-validado-' + i.id">Nivel de daño correcto</label>
+                      <select [id]="'nivel-validado-' + i.id" name="nivel-validado" [(ngModel)]="nivelSeleccionado">
+                        @for (n of NIVELES; track n.valor) {
+                          <option [value]="n.valor">{{ n.texto }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="acciones-form">
+                    <button type="button" class="btn primario" (click)="guardarValidacionDesdeForm(i)" [disabled]="guardandoValidacion()">
+                      {{ guardandoValidacion() ? 'Guardando…' : 'Guardar corrección' }}
+                    </button>
+                    @if (i.diagnostico && nivelSeleccionado === i.diagnostico.nivel_dano) {
+                      <button type="button" class="btn confirmar" (click)="confirmarDiagnostico(i)" [disabled]="guardandoValidacion()">
+                        Confirmar tal cual (la IA acertó)
+                      </button>
+                    }
+                    <button type="button" class="btn secundario" (click)="cerrarValidacion()">Cancelar</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          }
         } @empty {
           <tr>
-            <td colspan="7" class="vacio">{{ cargando() ? 'Cargando inspecciones…' : 'No hay inspecciones que coincidan con los filtros.' }}</td>
+            <td [attr.colspan]="puedeValidar ? 8 : 7" class="vacio">{{ cargando() ? 'Cargando inspecciones…' : 'No hay inspecciones que coincidan con los filtros.' }}</td>
           </tr>
         }
       </tbody>
