@@ -1,0 +1,31 @@
+.alertas { color: white; padding: 20px; }
+h2 { margin-top: 0; margin-bottom: 4px; }
+.descripcion { color: #94a3b8; margin-top: 0; margin-bottom: 20px; }
+
+.aviso { margin: 8px 0; font-weight: bold; min-height: 1.2em; }
+.aviso.ok { color: #4caf50; }
+.aviso.error { color: #f87171; }
+
+.panel { background: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+.acciones-panel { display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap; }
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
+.campo label { font-size: 0.85rem; color: #cbd5e1; }
+.campo select { padding: 8px; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: white; }
+
+.btn { border: none; border-radius: 4px; cursor: pointer; color: white; padding: 10px 15px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primario { background: #4caf50; }
+.btn.secundario { background: #666; }
+
+.tabla-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #1e1e1e; text-align: left; }
+th, td { padding: 10px; border: 1px solid #444; }
+thead { background: #333; }
+td.vacio { text-align: center; padding: 15px; }
+
+.etiqueta { padding: 4px 8px; border-radius: 5px; background: #b45309; font-size: 0.85rem; }
+.etiqueta.si { background: #15803d; }
+
+.paginacion { display: flex; gap: 15px; align-items: center; justify-content: center; margin-top: 15px; }
+
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

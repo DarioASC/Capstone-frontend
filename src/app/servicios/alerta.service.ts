@@ -1,0 +1,32 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+
+export interface Alerta {
+  id: number;
+  estructura: { id: number; nombre: string } | null;
+  fecha_emision: string;
+  descripcion: string;
+  notificada: boolean;
+}
+
+export interface ResultadoAlertas {
+  datos: Alerta[];
+  total: number;
+  pagina: number;
+  limite: number;
+  total_paginas: number;
+}
+
+// RF01: panel de alertas climáticas, solo para el Administrador.
+// El token JWT se adjunta solo gracias a authInterceptor.
+@Injectable({ providedIn: 'root' })
+export class AlertaService {
+  private http = inject(HttpClient);
+  private apiUrl = 'http://localhost:3000/alertas';
+
+  listar(pagina: number, estructuraId: number | null, limite = 10) {
+    let params = new HttpParams().set('pagina', pagina).set('limite', limite);
+    if (estructuraId !== null) params = params.set('estructura_id', estructuraId);
+    return this.http.get<ResultadoAlertas>(this.apiUrl, { params });
+  }
+}

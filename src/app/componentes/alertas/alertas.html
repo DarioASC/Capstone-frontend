@@ -1,0 +1,58 @@
+<section class="alertas">
+  <h2>Alertas Climáticas</h2>
+  <p class="descripcion">Se generan solas cuando el clima real supera el umbral configurado para cada tipo de estructura (RF01).</p>
+
+  <p class="aviso ok" role="status">{{ mensaje() }}</p>
+  @if (error()) {
+    <p class="aviso error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="panel acciones-panel">
+    <div class="campo">
+      <label for="a-estructura">Filtrar por estructura</label>
+      <select id="a-estructura" name="estructura" [(ngModel)]="estructuraFiltro" (ngModelChange)="filtrar()">
+        <option [ngValue]="null">Todas</option>
+        @for (e of estructuras(); track e.id) {
+          <option [ngValue]="e.id">{{ e.nombre }}</option>
+        }
+      </select>
+    </div>
+    <button type="button" class="btn primario" (click)="evaluarAhora()" [disabled]="evaluando()">
+      {{ evaluando() ? 'Evaluando…' : 'Evaluar riesgo climático ahora' }}
+    </button>
+  </div>
+
+  <div class="tabla-scroll">
+    <table>
+      <caption class="solo-lectores">Historial de alertas climáticas, {{ resultado().total }} resultados</caption>
+      <thead>
+        <tr>
+          <th scope="col">Fecha</th>
+          <th scope="col">Estructura</th>
+          <th scope="col">Descripción</th>
+          <th scope="col">Notificada</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of resultado().datos; track a.id) {
+          <tr>
+            <td>{{ a.fecha_emision | date:'dd-MM-yyyy HH:mm' }}</td>
+            <td>{{ a.estructura?.nombre ?? '—' }}</td>
+            <td>{{ a.descripcion }}</td>
+            <td><span class="etiqueta" [class.si]="a.notificada">{{ a.notificada ? 'Sí' : 'Pendiente' }}</span></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="vacio">{{ cargando() ? 'Cargando alertas…' : 'No hay alertas registradas todavía.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginacion" aria-label="Paginación de alertas">
+    <button type="button" class="btn secundario" (click)="irAPagina(resultado().pagina - 1)" [disabled]="resultado().pagina <= 1">Anterior</button>
+    <span>Página {{ resultado().pagina }} de {{ resultado().total_paginas }} ({{ resultado().total }} en total)</span>
+    <button type="button" class="btn secundario" (click)="irAPagina(resultado().pagina + 1)" [disabled]="resultado().pagina >= resultado().total_paginas">Siguiente</button>
+  </nav>
+</section>

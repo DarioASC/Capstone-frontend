@@ -1,0 +1,71 @@
+<section class="umbrales">
+  <h2>Umbrales Climáticos de Riesgo</h2>
+  <p class="descripcion">Define, por tipo de estructura, a partir de qué viento o lluvia se genera una alerta automática (RF09).</p>
+
+  <p class="aviso ok" role="status">{{ mensaje() }}</p>
+  @if (error()) {
+    <p class="aviso error" role="alert">{{ error() }}</p>
+  }
+
+  <form class="panel" (ngSubmit)="guardar()">
+    <h3>{{ editando ? 'Editar umbral' : 'Nuevo umbral' }}</h3>
+    <div class="campos">
+      <div class="campo">
+        <label for="u-tipo">Tipo de estructura</label>
+        <select id="u-tipo" name="tipo" [(ngModel)]="form.tipo_estructura_id" [disabled]="editando">
+          <option [ngValue]="null">Selecciona un tipo…</option>
+          @for (t of tiposDisponibles; track t.id) {
+            <option [ngValue]="t.id">{{ t.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="u-viento">Viento máximo (km/h)</label>
+        <input id="u-viento" name="viento" type="number" min="1" [(ngModel)]="form.viento_max_kmh">
+      </div>
+      <div class="campo">
+        <label for="u-lluvia">Lluvia máxima acumulada (mm)</label>
+        <input id="u-lluvia" name="lluvia" type="number" min="1" [(ngModel)]="form.lluvia_max_mm">
+      </div>
+    </div>
+    <div class="acciones-form">
+      <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
+        {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear umbral') }}
+      </button>
+      @if (editando) {
+        <button type="button" class="btn secundario" (click)="limpiarFormulario()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  <div class="tabla-scroll">
+    <table>
+      <caption class="solo-lectores">Umbrales configurados por tipo de estructura</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tipo de estructura</th>
+          <th scope="col">Viento máx. (km/h)</th>
+          <th scope="col">Lluvia máx. (mm)</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of umbrales(); track u.id) {
+          <tr>
+            <td>{{ u.tipo_estructura.nombre }}</td>
+            <td>{{ u.viento_max_kmh }}</td>
+            <td>{{ u.lluvia_max_mm }}</td>
+            <td>
+              <button type="button" class="btn mini editar" (click)="editar(u)" [attr.aria-label]="'Editar umbral de ' + u.tipo_estructura.nombre">Editar</button>
+              <button type="button" class="btn mini peligro" (click)="eliminar(u)" [attr.aria-label]="'Eliminar umbral de ' + u.tipo_estructura.nombre">Eliminar</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="vacio">{{ cargando() ? 'Cargando umbrales…' : 'Aún no hay umbrales configurados.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

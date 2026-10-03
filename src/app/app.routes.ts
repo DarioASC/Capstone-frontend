@@ -4,6 +4,8 @@ import { InicioComponent } from './componentes/inicio/inicio';
 import { LoginComponent } from './componentes/login/login'; 
 import { UsuariosComponent } from './componentes/usuarios/usuarios';
 import { InspeccionesComponent } from './componentes/inspecciones/inspecciones';
+import { UmbralesComponent } from './componentes/umbrales/umbrales';
+import { AlertasComponent } from './componentes/alertas/alertas';
 import { rolesGuard } from './auth/roles-guard'; // <--- 1. Importamos el guardián que acabas de crear
 
 export const routes: Routes = [
@@ -40,6 +42,21 @@ export const routes: Routes = [
   {
     path: 'usuarios',
     component: UsuariosComponent,
+    canActivate: [rolesGuard],
+    data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
+  },
+
+  // 6. Umbrales (RF09) y Alertas (RF01): solo Administrador interno, igual
+  // que lo exige el backend en cada endpoint (@SoloAdminInterno).
+  {
+    path: 'umbrales',
+    component: UmbralesComponent,
+    canActivate: [rolesGuard],
+    data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
+  },
+  {
+    path: 'alertas',
+    component: AlertasComponent,
     canActivate: [rolesGuard],
     data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
   },
