@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EstructuraService, Estructura, TipoEstructura } from '../../servicios/estructura.service';
+import { MapaUbicacionComponent } from '../mapa-ubicacion/mapa-ubicacion';
 
 interface FormEstructura {
   nombre: string;
@@ -13,7 +14,7 @@ interface FormEstructura {
 @Component({
   selector: 'app-estructuras',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MapaUbicacionComponent],
   templateUrl: './estructuras.html',
   styleUrl: './estructuras.scss'
 })
@@ -28,6 +29,9 @@ export class EstructurasComponent implements OnInit {
   error = signal('');
   guardando = signal(false);
   editandoId = signal<number | null>(null);
+
+  // Qué fila de la tabla tiene su mapa de ubicación desplegado (null = ninguna).
+  filaMapaAbierta = signal<number | null>(null);
 
   form: FormEstructura = this.formVacio();
 
@@ -133,5 +137,10 @@ export class EstructurasComponent implements OnInit {
   limpiarFormulario() {
     this.form = this.formVacio();
     this.editandoId.set(null);
+  }
+
+  alternarMapaFila(est: Estructura) {
+    if (!est.id) return;
+    this.filaMapaAbierta.set(this.filaMapaAbierta() === est.id ? null : est.id);
   }
 }

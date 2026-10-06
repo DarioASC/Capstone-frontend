@@ -19,6 +19,23 @@
       <button type="button" class="btn-google" style="margin-top: 10px;" (click)="cancelarConsentimientoGoogle()">
         Cancelar
       </button>
+    } @else if (modoRecuperar()) {
+      <!-- RECUPERAR CONTRASEÑA: pide el correo y el backend manda el enlace por Mailtrap -->
+      <h2>Recuperar contraseña</h2>
+      <p style="color: #94a3b8; margin-bottom: 25px;">Te enviaremos un enlace para crear una nueva contraseña.</p>
+
+      <form (ngSubmit)="enviarRecuperacion()">
+        <input type="email" [(ngModel)]="emailRecuperar" name="emailRecuperar" placeholder="Correo electrónico" aria-label="Correo electrónico" required>
+        <button type="submit" class="btn-principal" [disabled]="!emailRecuperar.trim() || enviandoRecuperacion()">
+          {{ enviandoRecuperacion() ? 'Enviando…' : 'Enviar enlace' }}
+        </button>
+      </form>
+
+      <p role="status" style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje() }}</p>
+
+      <p class="toggle-text">
+        <a href="#" (click)="cancelarRecuperar(); $event.preventDefault()">← Volver a iniciar sesión</a>
+      </p>
     } @else {
 
     <h2>{{ modoRegistro ? 'Crear Cuenta' : 'Iniciar Sesión' }}</h2>
@@ -52,6 +69,12 @@
     </form>
 
     <p style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje() }}</p>
+
+    @if (!modoRegistro) {
+      <p class="toggle-text">
+        <a href="#" (click)="mostrarRecuperar(); $event.preventDefault()">¿Olvidaste tu contraseña?</a>
+      </p>
+    }
 
     <div class="divider">o</div>
     

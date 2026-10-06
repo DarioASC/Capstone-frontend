@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { EstructurasComponent } from './componentes/estructuras/estructuras';
 import { InicioComponent } from './componentes/inicio/inicio';
 import { LoginComponent } from './componentes/login/login'; 
+import { RestablecerPasswordComponent } from './componentes/restablecer-password/restablecer-password';
 import { UsuariosComponent } from './componentes/usuarios/usuarios';
 import { InspeccionesComponent } from './componentes/inspecciones/inspecciones';
 import { UmbralesComponent } from './componentes/umbrales/umbrales';
@@ -10,6 +11,8 @@ import { rolesGuard } from './auth/roles-guard'; // <--- 1. Importamos el guardi
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent }, 
+  // Pública, igual que 'login': a esta URL llega el enlace del correo de recuperación.
+  { path: 'restablecer-password', component: RestablecerPasswordComponent },
   
   // 2. Protegemos el Inicio: Cualquier usuario logueado puede entrar.
   { 

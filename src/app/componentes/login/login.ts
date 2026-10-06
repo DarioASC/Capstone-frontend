@@ -19,6 +19,11 @@ export class LoginComponent implements OnInit {
   usuario = { nombre: '', email: '', password: '', acepta_terminos: false };
   mensaje = signal('');
 
+  // --- Recuperación de contraseña ("¿olvidaste tu contraseña?") ---
+  modoRecuperar = signal(false);
+  emailRecuperar = '';
+  enviandoRecuperacion = signal(false);
+
   // --- Estado para exigir el checklist de términos también a usuarios de Google ---
   esperandoConsentimientoGoogle = signal(false);
   private tokenPendienteGoogle = '';
@@ -85,6 +90,35 @@ export class LoginComponent implements OnInit {
   cambiarModo() {
     this.modoRegistro = !this.modoRegistro;
     this.mensaje.set('');
+  }
+
+  mostrarRecuperar() {
+    this.modoRecuperar.set(true);
+    this.emailRecuperar = this.usuario.email; // si ya escribió su correo, se lo precargamos
+    this.mensaje.set('');
+  }
+
+  cancelarRecuperar() {
+    this.modoRecuperar.set(false);
+    this.mensaje.set('');
+  }
+
+  // El backend SIEMPRE responde el mismo mensaje genérico (exista o no el correo),
+  // para no revelarle a un desconocido si una cuenta está registrada. Por eso aquí
+  // no hay rama de "error": cualquier respuesta exitosa muestra ese mismo texto.
+  enviarRecuperacion() {
+    if (!this.emailRecuperar.trim() || this.enviandoRecuperacion()) return;
+    this.enviandoRecuperacion.set(true);
+    this.authService.solicitarRecuperacion(this.emailRecuperar.trim()).subscribe({
+      next: (r: any) => {
+        this.enviandoRecuperacion.set(false);
+        this.mensaje.set(r?.mensaje || 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.');
+      },
+      error: () => {
+        this.enviandoRecuperacion.set(false);
+        this.mensaje.set('No pudimos procesar la solicitud. Intenta nuevamente en unos minutos.');
+      }
+    });
   }
 
   enviar() {

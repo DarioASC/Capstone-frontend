@@ -25,6 +25,16 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/aceptar-terminos`, { email });
   }
 
+  // --- RECUPERACIÓN DE CONTRASEÑA ---
+
+  solicitarRecuperacion(email: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/olvide-password`, { email });
+  }
+
+  restablecerPassword(token: string, password: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/restablecer-password`, { token, password });
+  }
+
   // --- NUEVAS FUNCIONES PARA LEER EL TOKEN (TIPO ENTRA ID) ---
 
   obtenerDatosDelToken(): any {
