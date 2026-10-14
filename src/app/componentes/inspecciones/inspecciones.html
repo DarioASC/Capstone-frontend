@@ -118,7 +118,12 @@
             <td>{{ i.fecha | date:'dd-MM-yyyy HH:mm' }}</td>
             <td>{{ i.estructura?.nombre ?? '—' }}</td>
             <td>{{ i.usuario?.nombre ?? '—' }}</td>
-            <td><span class="etiqueta" [class]="'etiqueta e-' + i.estado_procesamiento">{{ etiquetaEstado(i.estado_procesamiento) }}</span></td>
+            <td><span class="etiqueta" [class]="'etiqueta e-' + i.estado_procesamiento">{{ etiquetaEstado(i.estado_procesamiento) }}</span>
+              @if (i.estado_procesamiento === 'ERROR' && puedeSubir) {
+                <button type="button" class="btn mini" (click)="reintentar(i)"
+                        [attr.aria-label]="'Reintentar el análisis de la inspección ' + i.id">Reintentar</button>
+              }
+            </td>
             <td>
               {{ etiquetaNivel(i.diagnostico?.nivel_dano) }}
               @if (i.diagnostico?.validacion_manual) {

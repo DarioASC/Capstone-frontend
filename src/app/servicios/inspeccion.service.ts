@@ -67,6 +67,10 @@ export class InspeccionService {
     return this.http.get<ResultadoInspecciones>(this.apiUrl, { params });
   }
 
+  reintentar(id: number) {
+    return this.http.post<InspeccionVista>(`${this.apiUrl}/${id}/reintentar`, {});
+  }
+
   inspectores() {
     return this.http.get<InspectorResumen[]>(`${this.apiUrl}/inspectores`);
   }

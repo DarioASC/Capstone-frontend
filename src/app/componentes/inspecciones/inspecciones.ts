@@ -108,6 +108,18 @@ export class InspeccionesComponent implements OnInit, OnDestroy {
     return this.NIVELES.find(n => n.valor === valor)?.texto ?? 'Sin diagnóstico';
   }
 
+  reintentar(i: { id: number }) {
+    this.mensaje.set('');
+    this.error.set('');
+    this.inspeccionService.reintentar(i.id).subscribe({
+      next: () => {
+        this.mensaje.set(`Se volvió a enviar la inspección ${i.id} al análisis de IA.`);
+        this.cargar(this.resultado().pagina);
+      },
+      error: (err) => this.error.set(this.textoError(err, 'No se pudo reintentar el análisis.'))
+    });
+  }
+
   etiquetaEstado(valor: string): string {
     return this.ESTADOS.find(e => e.valor === valor)?.texto ?? valor;
   }
