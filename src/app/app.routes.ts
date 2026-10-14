@@ -3,6 +3,7 @@ import { EstructurasComponent } from './componentes/estructuras/estructuras';
 import { InicioComponent } from './componentes/inicio/inicio';
 import { LoginComponent } from './componentes/login/login'; 
 import { RestablecerPasswordComponent } from './componentes/restablecer-password/restablecer-password';
+import { EmpresasComponent } from './componentes/empresas/empresas';
 import { UsuariosComponent } from './componentes/usuarios/usuarios';
 import { InspeccionesComponent } from './componentes/inspecciones/inspecciones';
 import { UmbralesComponent } from './componentes/umbrales/umbrales';
@@ -45,6 +46,14 @@ export const routes: Routes = [
   {
     path: 'usuarios',
     component: UsuariosComponent,
+    canActivate: [rolesGuard],
+    data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
+  },
+
+  // 4b. Gestión de Empresas clientes: solo INTERNOS con rol admin (igual que el backend).
+  {
+    path: 'empresas',
+    component: EmpresasComponent,
     canActivate: [rolesGuard],
     data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
   },

@@ -9,6 +9,7 @@ export interface UsuarioAdmin {
   email: string;
   tipo_usuario: 'INTERNO' | 'EXTERNO_CLIENTE' | 'EXTERNO_INVITADO';
   rol: string | null;
+  empresa: { id: number; nombre: string } | null;
   activo: boolean;
   acepta_terminos: boolean;
   fecha_aceptacion_terminos: string | null;
@@ -23,12 +24,14 @@ export interface UsuarioNuevo {
   password: string;
   tipo_usuario: string;
   rol: string | null;
+  empresa_id?: number | null;
 }
 
 export interface UsuarioCambios {
   nombre?: string;
   tipo_usuario?: string;
   rol?: string | null;
+  empresa_id?: number | null;
   activo?: boolean;
   password?: string;
 }

@@ -1,0 +1,90 @@
+<section class="empresas">
+  <h2>Gestión de Empresas</h2>
+
+  <p class="aviso ok" role="status">{{ mensaje() }}</p>
+  @if (error()) {
+    <p class="aviso error" role="alert">{{ error() }}</p>
+  }
+
+  <form class="panel" (ngSubmit)="guardar()">
+    <h3>{{ editando ? 'Editar empresa' : 'Nueva empresa' }}</h3>
+
+    <div class="campos">
+      <div class="campo">
+        <label for="e-nombre">Nombre</label>
+        <input id="e-nombre" name="nombre" type="text" maxlength="150" [(ngModel)]="form.nombre" required>
+      </div>
+      <div class="campo">
+        <label for="e-rut">RUT (opcional)</label>
+        <input id="e-rut" name="rut" type="text" maxlength="20" placeholder="12345678-9"
+               [(ngModel)]="form.rut" aria-describedby="e-rut-ayuda">
+        <small id="e-rut-ayuda">Sin puntos y con guion.</small>
+      </div>
+      <div class="campo">
+        <label for="e-direccion">Dirección</label>
+        <input id="e-direccion" name="direccion" type="text" maxlength="255" [(ngModel)]="form.direccion">
+      </div>
+      <div class="campo">
+        <label for="e-telefono">Teléfono de contacto</label>
+        <input id="e-telefono" name="telefono_contacto" type="text" maxlength="50" [(ngModel)]="form.telefono_contacto">
+      </div>
+    </div>
+
+    <div class="acciones-form">
+      <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
+        {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear empresa') }}
+      </button>
+      @if (editando) {
+        <button type="button" class="btn secundario" (click)="limpiarFormulario()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  <div class="tabla-scroll">
+    <table>
+      <caption class="solo-lectores">Lista de empresas clientes registradas en SRIFE</caption>
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">RUT</th>
+          <th scope="col">Dirección</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col">Usuarios</th>
+          <th scope="col">Estructuras</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of empresas(); track e.id) {
+          <tr [class.inactivo]="!e.activo">
+            <td>{{ e.id }}</td>
+            <td>{{ e.nombre }}</td>
+            <td>{{ e.rut ?? '—' }}</td>
+            <td>{{ e.direccion ?? '—' }}</td>
+            <td>{{ e.telefono_contacto ?? '—' }}</td>
+            <td>{{ e.cantidad_usuarios ?? 0 }}</td>
+            <td>{{ e.cantidad_estructuras ?? 0 }}</td>
+            <td><span class="etiqueta" [class.on]="e.activo">{{ e.activo ? 'Activa' : 'Desactivada' }}</span></td>
+            <td class="acciones">
+              <button type="button" class="btn mini editar" (click)="editar(e)"
+                      [attr.aria-label]="'Editar la empresa ' + e.nombre">Editar</button>
+              @if (e.activo) {
+                <button type="button" class="btn mini peligro" (click)="desactivar(e)"
+                        [attr.aria-label]="'Desactivar la empresa ' + e.nombre">Desactivar</button>
+              } @else {
+                <button type="button" class="btn mini ok" (click)="reactivar(e)"
+                        [attr.aria-label]="'Reactivar la empresa ' + e.nombre">Reactivar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9" class="vacio">{{ cargando() ? 'Cargando empresas…' : 'No hay empresas registradas.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UsuarioService, UsuarioAdmin, UsuarioCambios } from '../../servicios/usuario.service';
+import { EmpresaService, EmpresaResumen } from '../../servicios/empresa.service';
 import { AuthService } from '../../servicios/auth.service';
 
 interface FormUsuario {
@@ -9,6 +10,7 @@ interface FormUsuario {
   password: string;
   tipo_usuario: string;
   rol: string;
+  empresa_id: number | null;
 }
 
 @Component({
@@ -21,12 +23,14 @@ interface FormUsuario {
 export class UsuariosComponent implements OnInit {
   private usuarioService = inject(UsuarioService);
   private authService = inject(AuthService);
+  private empresaService = inject(EmpresaService);
 
   readonly ROLES = ['admin', 'supervisor', 'inspector'];
 
   // Estado que cambia dentro de callbacks HTTP: va en signals para que la
   // pantalla se actualice al instante (la app no usa zone.js).
   usuarios = signal<UsuarioAdmin[]>([]);
+  empresas = signal<EmpresaResumen[]>([]);
   cargando = signal(true);
   guardando = signal(false);
   mensaje = signal('');
@@ -40,10 +44,19 @@ export class UsuariosComponent implements OnInit {
 
   ngOnInit() {
     this.cargar();
+    this.cargarEmpresas();
+  }
+
+  // Solo empresas activas: son las que se pueden asignar.
+  cargarEmpresas() {
+    this.empresaService.listarActivas().subscribe({
+      next: (e) => this.empresas.set(e),
+      error: () => this.empresas.set([])
+    });
   }
 
   private formVacio(): FormUsuario {
-    return { nombre: '', email: '', password: '', tipo_usuario: 'INTERNO', rol: 'inspector' };
+    return { nombre: '', email: '', password: '', tipo_usuario: 'INTERNO', rol: 'inspector', empresa_id: null };
   }
 
   private textoError(err: any, porDefecto: string): string {
@@ -114,7 +127,8 @@ export class UsuariosComponent implements OnInit {
         email: this.form.email.trim(),
         password: this.form.password,
         tipo_usuario: this.form.tipo_usuario,
-        rol: this.form.rol
+        rol: this.form.rol,
+        empresa_id: this.form.empresa_id
       }).subscribe({
         next: (u) => this.terminar(`Usuario ${u.nombre} creado correctamente.`),
         error: (err) => this.fallar(err, 'No se pudo crear el usuario.')
@@ -123,7 +137,8 @@ export class UsuariosComponent implements OnInit {
       const cambios: UsuarioCambios = {
         nombre: this.form.nombre.trim(),
         tipo_usuario: this.form.tipo_usuario,
-        rol: this.esCliente ? null : this.form.rol
+        rol: this.esCliente ? null : this.form.rol,
+        empresa_id: this.form.empresa_id
       };
       if (this.form.password) cambios.password = this.form.password;
 
@@ -149,13 +164,20 @@ export class UsuariosComponent implements OnInit {
   editar(u: UsuarioAdmin) {
     this.mensaje.set('');
     this.error.set('');
-    this.form = { nombre: u.nombre, email: u.email, password: '', tipo_usuario: u.tipo_usuario, rol: u.rol ?? '' };
+    // Si su empresa fue desactivada no está en el selector: la mostramos igual
+    // para no perder la asignación sin querer.
+    const emp = u.empresa;
+    if (emp && !this.empresas().some(e => e.id === emp.id)) {
+      this.empresas.update(lista => [...lista, { id: emp.id, nombre: `${emp.nombre} (desactivada)` }]);
+    }
+    this.form = { nombre: u.nombre, email: u.email, password: '', tipo_usuario: u.tipo_usuario, rol: u.rol ?? '', empresa_id: emp?.id ?? null };
     this.editandoId.set(u.id);
   }
 
   limpiarFormulario() {
     this.form = this.formVacio();
     this.editandoId.set(null);
+    this.cargarEmpresas(); // quita la empresa desactivada que se agregó solo para editar
   }
 
   desactivar(u: UsuarioAdmin) {

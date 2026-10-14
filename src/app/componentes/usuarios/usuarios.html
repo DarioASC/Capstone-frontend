@@ -51,6 +51,16 @@
           }
         </select>
       </div>
+
+      <div class="campo">
+        <label for="u-empresa">Empresa</label>
+        <select id="u-empresa" name="empresa_id" [(ngModel)]="form.empresa_id">
+          <option [ngValue]="null">Sin empresa</option>
+          @for (e of empresas(); track e.id) {
+            <option [ngValue]="e.id">{{ e.nombre }}</option>
+          }
+        </select>
+      </div>
     </div>
 
     <div class="acciones-form">
@@ -74,6 +84,7 @@
           <th scope="col">Correo</th>
           <th scope="col">Tipo</th>
           <th scope="col">Rol</th>
+          <th scope="col">Empresa</th>
           <th scope="col">Acceso</th>
           <th scope="col">Términos</th>
           <th scope="col">Estado</th>
@@ -88,6 +99,7 @@
             <td>{{ u.email }}</td>
             <td>{{ etiquetaTipo(u.tipo_usuario) }}</td>
             <td>{{ u.rol ?? 'Sin rol' }}</td>
+            <td>{{ u.empresa?.nombre ?? 'Sin empresa' }}</td>
             <td>{{ u.con_password ? 'Contraseña' : '' }}{{ u.con_password && u.con_google ? ' + ' : '' }}{{ u.con_google ? 'Google' : '' }}</td>
             <td>{{ u.acepta_terminos ? 'Aceptados' : 'Pendientes' }}</td>
             <td>
@@ -109,7 +121,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="9" class="vacio">{{ cargando() ? 'Cargando usuarios…' : 'No hay usuarios registrados.' }}</td>
+            <td colspan="10" class="vacio">{{ cargando() ? 'Cargando usuarios…' : 'No hay usuarios registrados.' }}</td>
           </tr>
         }
       </tbody>

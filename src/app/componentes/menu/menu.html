@@ -28,6 +28,14 @@
         </a>
       </li>
     }
+    @if (esAdminInterno()) {
+      <li>
+        <a routerLink="/empresas" routerLinkActive="active">
+          <span class="icon">🏭</span>
+          <span class="text">Empresas</span>
+        </a>
+      </li>
+    }
     @if (tieneRolOperativo()) {
       <li>
         <a routerLink="/inspecciones" routerLinkActive="active">
