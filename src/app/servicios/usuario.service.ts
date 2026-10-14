@@ -42,6 +42,15 @@ export class UsuarioService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:3000/usuarios';
 
+  // --- Mi perfil (cualquier usuario con sesión) ---
+  miPerfil() {
+    return this.http.get<UsuarioAdmin>(`${this.apiUrl}/perfil`);
+  }
+
+  revocarTerminos() {
+    return this.http.post<{ anonimizado: boolean }>(`${this.apiUrl}/perfil/revocar-terminos`, {});
+  }
+
   listar() {
     return this.http.get<UsuarioAdmin[]>(this.apiUrl);
   }

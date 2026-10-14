@@ -1,0 +1,47 @@
+<section class="perfil">
+  <h2>Mi perfil</h2>
+
+  @if (error()) {
+    <p class="aviso error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p>Cargando tu perfil…</p>
+  } @else if (perfil(); as p) {
+    <div class="tarjeta">
+      <div class="cabecera">
+        <span class="avatar" aria-hidden="true">{{ p.nombre.charAt(0).toUpperCase() }}</span>
+        <div>
+          <h3>{{ p.nombre }}</h3>
+          <p class="correo">{{ p.email }}</p>
+        </div>
+      </div>
+
+      <dl class="datos">
+        <div><dt>Tipo de cuenta</dt><dd>{{ etiquetaTipo(p.tipo_usuario) }}</dd></div>
+        <div><dt>Rol</dt><dd>{{ p.rol ?? 'Sin rol' }}</dd></div>
+        <div><dt>Empresa</dt><dd>{{ p.empresa?.nombre ?? 'Sin empresa asignada' }}</dd></div>
+        <div><dt>Método de acceso</dt><dd>{{ acceso(p) }}</dd></div>
+        <div><dt>Miembro desde</dt><dd>{{ p.fecha_creacion | date:'dd-MM-yyyy' }}</dd></div>
+        <div>
+          <dt>Términos aceptados el</dt>
+          <dd>{{ p.fecha_aceptacion_terminos ? (p.fecha_aceptacion_terminos | date:'dd-MM-yyyy HH:mm') : '—' }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="tarjeta privacidad">
+      <h3>Privacidad y protección de datos</h3>
+      <div class="legal">
+        <input type="checkbox" id="consentimiento" checked [disabled]="revocando()"
+               (change)="alCambiarConsentimiento($event)" aria-describedby="consentimiento-ayuda">
+        <label for="consentimiento">
+          Acepto los Términos de Uso y autorizo el tratamiento de mis datos personales dentro del sistema SRIFE.
+        </label>
+      </div>
+      <p id="consentimiento-ayuda" class="ayuda">
+        Si desmarcas esta casilla retiras tu autorización: se eliminan tus datos personales de forma irreversible y se cierra tu sesión. Tus inspecciones se conservan, pero sin tu nombre.
+      </p>
+    </div>
+  }
+</section>

@@ -140,6 +140,16 @@ export class LoginComponent implements OnInit {
       
       this.authService.login(credenciales).subscribe({
         next: (respuesta: any) => {
+          // Si revocó su consentimiento desde el perfil, debe aceptar de nuevo antes de entrar.
+          if (respuesta.requiere_terminos) {
+            this.tokenPendienteGoogle = respuesta.access_token;
+            this.nombrePendienteGoogle = respuesta.nombre;
+            this.emailPendienteGoogle = credenciales.email;
+            this.usuario.acepta_terminos = false;
+            this.usuario.password = '';
+            this.esperandoConsentimientoGoogle.set(true);
+            return;
+          }
           // 1. Guardamos el Token seguro y el nombre en el navegador
           localStorage.setItem('siref_token', respuesta.access_token);
           localStorage.setItem('siref_nombre', respuesta.nombre);

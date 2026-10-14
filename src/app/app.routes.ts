@@ -3,6 +3,7 @@ import { EstructurasComponent } from './componentes/estructuras/estructuras';
 import { InicioComponent } from './componentes/inicio/inicio';
 import { LoginComponent } from './componentes/login/login'; 
 import { RestablecerPasswordComponent } from './componentes/restablecer-password/restablecer-password';
+import { PerfilComponent } from './componentes/perfil/perfil';
 import { EmpresasComponent } from './componentes/empresas/empresas';
 import { UsuariosComponent } from './componentes/usuarios/usuarios';
 import { InspeccionesComponent } from './componentes/inspecciones/inspecciones';
@@ -40,6 +41,9 @@ export const routes: Routes = [
     canActivate: [rolesGuard],
     data: { rolesPermitidos: ['admin', 'supervisor', 'inspector'] }
   },
+
+  // Mi perfil: cualquier usuario con sesión (sin restricción de tipo ni rol).
+  { path: 'perfil', component: PerfilComponent, canActivate: [rolesGuard] },
 
   // 4. Gestión de Usuarios y Roles (RF07): solo INTERNOS con rol admin.
   // (El backend vuelve a exigirlo en cada endpoint: esto es solo la puerta de la pantalla.)

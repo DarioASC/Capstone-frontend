@@ -59,4 +59,17 @@
       </li>
     }
   </ul>
+
+  @if (estaAutenticado()) {
+    <div class="usuario-caja">
+      <a routerLink="/perfil" routerLinkActive="active" class="perfil-link" aria-label="Ver mi perfil">
+        <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
+        <span class="perfil-texto">
+          <span class="perfil-nombre">{{ nombre() }}</span>
+          <span class="perfil-sub">Mi perfil</span>
+        </span>
+      </a>
+      <button type="button" class="btn-salir" (click)="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  }
 </nav>

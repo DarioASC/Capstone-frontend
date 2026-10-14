@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../servicios/auth.service';
 
 @Component({
@@ -11,6 +11,24 @@ import { AuthService } from '../../servicios/auth.service';
 })
 export class MenuComponent {
   private authService = inject(AuthService);
+  private router = inject(Router);
+
+  estaAutenticado(): boolean {
+    return this.authService.estaAutenticado();
+  }
+
+  nombre(): string {
+    try { return localStorage.getItem('siref_nombre') || 'Mi perfil'; } catch { return 'Mi perfil'; }
+  }
+
+  inicial(): string {
+    return this.nombre().trim().charAt(0).toUpperCase() || '?';
+  }
+
+  cerrarSesion() {
+    this.authService.cerrarSesion();
+    this.router.navigate(['/login']);
+  }
 
   // El menú vive siempre en pantalla (también antes de iniciar sesión), por eso
   // esto es un método y no una propiedad fija: se re-evalúa con cada cambio.
