@@ -25,7 +25,16 @@ export class UsuariosComponent implements OnInit {
   private authService = inject(AuthService);
   private empresaService = inject(EmpresaService);
 
-  readonly ROLES = ['admin', 'supervisor', 'inspector'];
+  // Roles disponibles según el tipo de cuenta (igual que valida el backend).
+  readonly ROLES_POR_TIPO: Record<string, string[]> = {
+    INTERNO: ['admin', 'supervisor', 'inspector'],
+    EXTERNO_INVITADO: ['inspector'],
+    EXTERNO_CLIENTE: []
+  };
+
+  get rolesDisponibles(): string[] {
+    return this.ROLES_POR_TIPO[this.form.tipo_usuario] ?? [];
+  }
 
   // Estado que cambia dentro de callbacks HTTP: va en signals para que la
   // pantalla se actualice al instante (la app no usa zone.js).
@@ -109,7 +118,8 @@ export class UsuariosComponent implements OnInit {
     // Regla Entra ID: el cliente externo va sin rol.
     if (this.esCliente) {
       this.form.rol = '';
-    } else if (!this.form.rol) {
+    } else if (!this.rolesDisponibles.includes(this.form.rol)) {
+      // El rol elegido no existe para este tipo (ej: admin en un invitado): se reemplaza.
       this.form.rol = 'inspector';
     }
   }

@@ -46,7 +46,7 @@
           @if (esCliente) {
             <option value="">Sin rol (cliente externo)</option>
           }
-          @for (r of ROLES; track r) {
+          @for (r of rolesDisponibles; track r) {
             <option [value]="r">{{ r }}</option>
           }
         </select>

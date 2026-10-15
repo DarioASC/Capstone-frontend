@@ -44,6 +44,7 @@ export class LoginComponent implements OnInit {
         this.authService.leerSesionDelServidor().subscribe({
           next: (sesion) => {
             if (params['requiereTerminos'] === 'true') {
+              this.authService.limpiarSesionLocal();
               this.sesionPendiente = sesion;
               this.esperandoConsentimientoGoogle.set(true);
               return;
@@ -140,6 +141,8 @@ export class LoginComponent implements OnInit {
         next: (respuesta: any) => {
           // El JWT ya quedó en la cookie HttpOnly; aquí solo llega el resumen de sesión.
           if (respuesta.requiere_terminos) {
+            // La cookie ya es de ESTA persona: se descarta cualquier resumen de otra sesión.
+            this.authService.limpiarSesionLocal();
             this.sesionPendiente = respuesta.sesion;
             this.usuario.acepta_terminos = false;
             this.usuario.password = '';

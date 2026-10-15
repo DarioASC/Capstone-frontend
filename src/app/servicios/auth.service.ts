@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, of, catchError } from 'rxjs';
 
 export interface SesionUsuario {
   sub: number;
@@ -19,7 +19,9 @@ export class AuthService {
   // Ajusta esta URL si tu backend corre en otro puerto
   private apiUrl = 'http://localhost:3000/usuarios'; 
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+    this.iniciarSincronizacionEntrePestanas();
+  }
 
   registrar(usuario: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/registro`, usuario);
@@ -51,7 +53,33 @@ export class AuthService {
   // guarda aparte un resumen NO sensible (id, rol, tipo, nombre). Es solo comodidad
   // visual: la seguridad real la sigue aplicando el backend en cada endpoint.
 
+  // Señal con la sesión: el menú y las pantallas se actualizan solas cuando cambia.
+  private sesion = signal<SesionUsuario | null>(this.leerAlmacenada());
+  private verificada = false;
+
+  private leerAlmacenada(): SesionUsuario | null {
+    try {
+      const crudo = localStorage.getItem(CLAVE_SESION);
+      return crudo ? JSON.parse(crudo) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private iniciarSincronizacionEntrePestanas() {
+    // Si en OTRA pestaña se inicia o cierra sesión (con otro usuario, por ejemplo),
+    // esta pestaña lo sabe al instante, en vez de seguir mostrando al usuario anterior.
+    window.addEventListener('storage', (e) => {
+      if (e.key === CLAVE_SESION || e.key === null) {
+        this.sesion.set(this.leerAlmacenada());
+        this.verificada = false;
+      }
+    });
+  }
+
   guardarSesion(sesion: SesionUsuario) {
+    this.sesion.set(sesion);
+    this.verificada = true;
     try { localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion)); } catch { /* sin almacenamiento */ }
   }
 
@@ -62,34 +90,41 @@ export class AuthService {
     );
   }
 
+  // El resumen guardado en el navegador es solo comodidad visual y puede estar
+  // desactualizado (otra pestaña, otro usuario). Antes de decidir qué se puede ver
+  // se confirma con el servidor, que lee la cookie real: SU respuesta manda.
+  verificarSesion(): Observable<boolean> {
+    if (this.verificada) return of(this.estaAutenticado());
+    if (!this.sesion()) return of(false);
+    return this.leerSesionDelServidor().pipe(
+      map(real => { this.guardarSesion(real); return true; }),
+      catchError(() => { this.limpiarSesionLocal(); return of(false); })
+    );
+  }
+
   obtenerSesion(): SesionUsuario | null {
-    try {
-      const crudo = localStorage.getItem(CLAVE_SESION);
-      return crudo ? JSON.parse(crudo) : null;
-    } catch {
-      return null;
-    }
+    return this.sesion();
   }
 
   // Mantiene el nombre del método original para no tocar los componentes que ya lo usan.
   obtenerDatosDelToken(): any {
-    return this.obtenerSesion();
+    return this.sesion();
   }
 
   obtenerNombre(): string | null {
-    return this.obtenerSesion()?.nombre ?? null;
+    return this.sesion()?.nombre ?? null;
   }
 
   obtenerTipoUsuario(): string | null {
-    return this.obtenerSesion()?.tipo_usuario ?? null;
+    return this.sesion()?.tipo_usuario ?? null;
   }
 
   obtenerRol(): string | null {
-    return this.obtenerSesion()?.rol ?? null;
+    return this.sesion()?.rol ?? null;
   }
 
   estaAutenticado(): boolean {
-    return !!this.obtenerSesion();
+    return !!this.sesion();
   }
 
   // El servidor borra la cookie (el navegador no puede: es HttpOnly) y aquí se limpia el resumen.
@@ -99,6 +134,8 @@ export class AuthService {
   }
 
   limpiarSesionLocal() {
+    this.sesion.set(null);
+    this.verificada = false;
     try {
       localStorage.removeItem(CLAVE_SESION);
       localStorage.removeItem('siref_token');   // restos de la versión anterior
