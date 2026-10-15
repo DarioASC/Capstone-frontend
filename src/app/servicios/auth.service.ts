@@ -1,6 +1,16 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
+
+export interface SesionUsuario {
+  sub: number;
+  email: string;
+  rol: string | null;
+  tipo_usuario: string;
+  nombre: string;
+}
+
+const CLAVE_SESION = 'srife_sesion';
 
 @Injectable({
   providedIn: 'root'
@@ -19,10 +29,10 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/login`, credenciales);
   }
 
-  // Usado cuando un usuario entra por primera vez con Google y aún no ha
-  // marcado el checklist de términos y protección de datos.
-  aceptarTerminos(email: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/aceptar-terminos`, { email });
+  // Checklist de términos y protección de datos (Google o cuenta que lo requiera).
+  // Exige sesión: la cookie identifica a la persona, ya no se manda el correo.
+  aceptarTerminos(): Observable<any> {
+    return this.http.post(`${this.apiUrl}/aceptar-terminos`, {});
   }
 
   // --- RECUPERACIÓN DE CONTRASEÑA ---
@@ -35,39 +45,64 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/restablecer-password`, { token, password });
   }
 
-  // --- NUEVAS FUNCIONES PARA LEER EL TOKEN (TIPO ENTRA ID) ---
+  // --- SESIÓN ---
+  // El JWT vive en una cookie HttpOnly que el navegador envía solo: JavaScript NO
+  // puede leerlo. Para que la interfaz sepa qué mostrar (menú, guardas de ruta) se
+  // guarda aparte un resumen NO sensible (id, rol, tipo, nombre). Es solo comodidad
+  // visual: la seguridad real la sigue aplicando el backend en cada endpoint.
 
-  obtenerDatosDelToken(): any {
-    const token = localStorage.getItem('siref_token');
-    if (!token) return null;
+  guardarSesion(sesion: SesionUsuario) {
+    try { localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion)); } catch { /* sin almacenamiento */ }
+  }
 
+  // Pide al servidor los datos de la sesión actual (la cookie ya viaja sola).
+  leerSesionDelServidor(): Observable<SesionUsuario> {
+    return this.http.get<any>(`${this.apiUrl}/perfil`).pipe(
+      map(p => ({ sub: p.id, email: p.email, rol: p.rol, tipo_usuario: p.tipo_usuario, nombre: p.nombre }))
+    );
+  }
+
+  obtenerSesion(): SesionUsuario | null {
     try {
-      // Tomamos la parte de al medio del JWT (payload) y la decodificamos
-      const payload = token.split('.')[1];
-      const decoded = atob(payload); // Convierte de Base64 a texto
-      return JSON.parse(decoded);    // Convierte el texto a un objeto de JavaScript
-    } catch (e) {
-      console.error('Error al decodificar el token', e);
+      const crudo = localStorage.getItem(CLAVE_SESION);
+      return crudo ? JSON.parse(crudo) : null;
+    } catch {
       return null;
     }
   }
 
+  // Mantiene el nombre del método original para no tocar los componentes que ya lo usan.
+  obtenerDatosDelToken(): any {
+    return this.obtenerSesion();
+  }
+
+  obtenerNombre(): string | null {
+    return this.obtenerSesion()?.nombre ?? null;
+  }
+
   obtenerTipoUsuario(): string | null {
-    const datos = this.obtenerDatosDelToken();
-    return datos ? datos.tipo_usuario : null;
+    return this.obtenerSesion()?.tipo_usuario ?? null;
   }
 
   obtenerRol(): string | null {
-    const datos = this.obtenerDatosDelToken();
-    return datos ? datos.rol : null;
+    return this.obtenerSesion()?.rol ?? null;
   }
 
   estaAutenticado(): boolean {
-    return !!localStorage.getItem('siref_token');
+    return !!this.obtenerSesion();
   }
 
+  // El servidor borra la cookie (el navegador no puede: es HttpOnly) y aquí se limpia el resumen.
   cerrarSesion() {
-    localStorage.removeItem('siref_token');
-    localStorage.removeItem('siref_nombre');
+    this.limpiarSesionLocal();
+    this.http.post(`${this.apiUrl}/logout`, {}).subscribe({ error: () => { /* ya quedó cerrada en pantalla */ } });
+  }
+
+  limpiarSesionLocal() {
+    try {
+      localStorage.removeItem(CLAVE_SESION);
+      localStorage.removeItem('siref_token');   // restos de la versión anterior
+      localStorage.removeItem('siref_nombre');
+    } catch { /* sin almacenamiento */ }
   }
 }

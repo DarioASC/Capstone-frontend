@@ -42,7 +42,7 @@ export class InicioComponent implements OnInit {
   );
 
   ngOnInit() {
-    this.nombreUsuario = localStorage.getItem('siref_nombre') || 'Usuario';
+    this.nombreUsuario = this.authService.obtenerNombre() || 'Usuario';
     this.tipo = this.authService.obtenerTipoUsuario();
     this.rol = this.authService.obtenerRol();
 

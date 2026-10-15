@@ -18,7 +18,7 @@ export class MenuComponent {
   }
 
   nombre(): string {
-    try { return localStorage.getItem('siref_nombre') || 'Mi perfil'; } catch { return 'Mi perfil'; }
+    return this.authService.obtenerNombre() || 'Mi perfil';
   }
 
   inicial(): string {

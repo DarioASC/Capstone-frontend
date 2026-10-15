@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { AuthService } from '../../servicios/auth.service';
+import { AuthService, SesionUsuario } from '../../servicios/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -24,15 +24,14 @@ export class LoginComponent implements OnInit {
   emailRecuperar = '';
   enviandoRecuperacion = signal(false);
 
-  // --- Estado para exigir el checklist de términos también a usuarios de Google ---
+  // --- Estado para exigir el checklist de términos (Google, o cuenta que aún no los acepta) ---
   esperandoConsentimientoGoogle = signal(false);
-  private tokenPendienteGoogle = '';
-  private nombrePendienteGoogle = '';
-  private emailPendienteGoogle = '';
+  // Sesión ya autenticada por el servidor (cookie puesta) pero que aún no se
+  // considera "dentro" de la app hasta aceptar los términos.
+  private sesionPendiente: SesionUsuario | null = null;
 
   // ESTO ATRAPA A GOOGLE CUANDO VUELVE
   ngOnInit() {
-    // Solución al TS7006 y TS2571 agregando explícitamente (params: any)
     this.route.queryParams.subscribe((params: any) => {
       // Google nos devuelve este aviso si un administrador desactivó la cuenta.
       if (params['error'] === 'cuenta-desactivada') {
@@ -40,30 +39,30 @@ export class LoginComponent implements OnInit {
         return;
       }
 
-      if (params['token']) {
-        // Si el usuario (nuevo o antiguo) todavía no ha aceptado los términos,
-        // no lo dejamos entrar directo: primero debe marcar el checklist.
-        if (params['requiereTerminos'] === 'true') {
-          this.tokenPendienteGoogle = params['token'];
-          this.nombrePendienteGoogle = params['nombre'] || 'Usuario Google';
-          this.emailPendienteGoogle = params['email'] || '';
-          this.esperandoConsentimientoGoogle.set(true);
-          return;
-        }
-
-        localStorage.setItem('siref_token', params['token']);
-        localStorage.setItem('siref_nombre', params['nombre'] || 'Usuario Google');
-        this.router.navigate(['/inicio']);
+      // Google ya autenticó y el backend dejó la cookie de sesión (el token NO viaja en la URL).
+      if (params['google'] === 'ok') {
+        this.authService.leerSesionDelServidor().subscribe({
+          next: (sesion) => {
+            if (params['requiereTerminos'] === 'true') {
+              this.sesionPendiente = sesion;
+              this.esperandoConsentimientoGoogle.set(true);
+              return;
+            }
+            this.authService.guardarSesion(sesion);
+            this.router.navigate(['/inicio']);
+          },
+          error: () => this.mensaje.set('No pudimos iniciar tu sesión con Google. Intenta nuevamente.')
+        });
       }
     });
   }
 
-  // El usuario de Google marca el checklist y confirma
+  // La persona marca el checklist y confirma
   aceptarTerminosGoogle() {
-    this.authService.aceptarTerminos(this.emailPendienteGoogle).subscribe({
+    this.authService.aceptarTerminos().subscribe({
       next: () => {
-        localStorage.setItem('siref_token', this.tokenPendienteGoogle);
-        localStorage.setItem('siref_nombre', this.nombrePendienteGoogle);
+        if (this.sesionPendiente) this.authService.guardarSesion(this.sesionPendiente);
+        this.sesionPendiente = null;
         this.esperandoConsentimientoGoogle.set(false);
         this.router.navigate(['/inicio']);
       },
@@ -73,11 +72,10 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // El usuario de Google rechaza: no se le deja entrar y se descarta el token pendiente
+  // Rechaza: no se le deja entrar y se cierra la sesión del servidor (borra la cookie)
   cancelarConsentimientoGoogle() {
-    this.tokenPendienteGoogle = '';
-    this.nombrePendienteGoogle = '';
-    this.emailPendienteGoogle = '';
+    this.sesionPendiente = null;
+    this.authService.cerrarSesion();
     this.esperandoConsentimientoGoogle.set(false);
     this.router.navigate(['/login']);
   }
@@ -140,21 +138,15 @@ export class LoginComponent implements OnInit {
       
       this.authService.login(credenciales).subscribe({
         next: (respuesta: any) => {
-          // Si revocó su consentimiento desde el perfil, debe aceptar de nuevo antes de entrar.
+          // El JWT ya quedó en la cookie HttpOnly; aquí solo llega el resumen de sesión.
           if (respuesta.requiere_terminos) {
-            this.tokenPendienteGoogle = respuesta.access_token;
-            this.nombrePendienteGoogle = respuesta.nombre;
-            this.emailPendienteGoogle = credenciales.email;
+            this.sesionPendiente = respuesta.sesion;
             this.usuario.acepta_terminos = false;
             this.usuario.password = '';
             this.esperandoConsentimientoGoogle.set(true);
             return;
           }
-          // 1. Guardamos el Token seguro y el nombre en el navegador
-          localStorage.setItem('siref_token', respuesta.access_token);
-          localStorage.setItem('siref_nombre', respuesta.nombre);
-          
-          // 2. Redirigimos al usuario directamente al Dashboard
+          this.authService.guardarSesion(respuesta.sesion);
           this.router.navigate(['/inicio']);
         },
         error: (err) => {
