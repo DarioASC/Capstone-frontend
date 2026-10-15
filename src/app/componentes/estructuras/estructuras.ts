@@ -1,6 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EstructuraService, Estructura, TipoEstructura } from '../../servicios/estructura.service';
+import { EmpresaService, EmpresaResumen } from '../../servicios/empresa.service';
+import { AuthService } from '../../servicios/auth.service';
 import { MapaUbicacionComponent } from '../mapa-ubicacion/mapa-ubicacion';
 
 interface FormEstructura {
@@ -9,6 +11,7 @@ interface FormEstructura {
   latitud: number | null;
   longitud: number | null;
   estado_riesgo: string;
+  empresa_id: number | null;
 }
 
 @Component({
@@ -20,6 +23,14 @@ interface FormEstructura {
 })
 export class EstructurasComponent implements OnInit {
   private estructuraService = inject(EstructuraService);
+  private empresaService = inject(EmpresaService);
+  private authService = inject(AuthService);
+
+  // Solo el administrador interno crea, edita y da de baja estructuras. Todos los demás
+  // (clientes, invitados, supervisores, inspectores) las ven en solo lectura, y cada
+  // usuario externo ve únicamente las de su propia empresa (lo filtra el backend).
+  readonly esAdmin = this.authService.obtenerTipoUsuario() === 'INTERNO' && this.authService.obtenerRol() === 'admin';
+  empresas = signal<EmpresaResumen[]>([]);
 
   // Estado que cambia dentro de callbacks HTTP: va en signals para que la
   // pantalla se actualice al instante (la app no usa zone.js).
@@ -36,12 +47,15 @@ export class EstructurasComponent implements OnInit {
   form: FormEstructura = this.formVacio();
 
   ngOnInit() {
-    this.cargarTipos();
     this.cargarEstructuras();
+    if (this.esAdmin) {
+      this.cargarTipos();
+      this.empresaService.listarActivas().subscribe({ next: (e) => this.empresas.set(e), error: () => this.empresas.set([]) });
+    }
   }
 
   private formVacio(): FormEstructura {
-    return { nombre: '', tipo_estructura_id: null, latitud: null, longitud: null, estado_riesgo: 'Sin Riesgo' };
+    return { nombre: '', tipo_estructura_id: null, latitud: null, longitud: null, estado_riesgo: 'Sin Riesgo', empresa_id: null };
   }
 
   private textoError(err: any, porDefecto: string): string {
@@ -83,7 +97,8 @@ export class EstructurasComponent implements OnInit {
       tipo_estructura_id: this.form.tipo_estructura_id,
       latitud: this.form.latitud as number,
       longitud: this.form.longitud as number,
-      estado_riesgo: this.form.estado_riesgo
+      estado_riesgo: this.form.estado_riesgo,
+      empresa_id: this.form.empresa_id
     };
 
     const id = this.editandoId();
@@ -113,8 +128,14 @@ export class EstructurasComponent implements OnInit {
       tipo_estructura_id: est.tipo_estructura?.id ?? null,
       latitud: est.latitud,
       longitud: est.longitud,
-      estado_riesgo: est.estado_riesgo
+      estado_riesgo: est.estado_riesgo,
+      empresa_id: est.empresa?.id ?? null
     };
+    // Si su empresa fue desactivada no está en el selector: se agrega solo para no perder la asignación.
+    const emp = est.empresa;
+    if (emp && !this.empresas().some(e => e.id === emp.id)) {
+      this.empresas.update(l => [...l, { id: emp.id, nombre: `${emp.nombre} (desactivada)` }]);
+    }
     this.editandoId.set(est.id ?? null);
   }
 

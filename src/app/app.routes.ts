@@ -33,13 +33,13 @@ export const routes: Routes = [
     data: { tiposPermitidos: ['INTERNO', 'EXTERNO_CLIENTE'] } // <--- Le pasamos las reglas al guardián
   },
   
-  // 5. Inspecciones (RF03 subir foto, RF10 historial): solo usuarios con rol operativo.
-  // Los clientes externos no tienen rol, por lo que el guardián los bloquea.
+  // 5. Inspecciones (RF03 subir foto, RF10 historial): cualquier usuario con sesión.
+  // Los clientes externos entran en solo lectura y solo ven las de SU empresa (lo filtra el
+  // backend); subir fotos y validar siguen reservados a los roles operativos dentro de la pantalla.
   {
     path: 'inspecciones',
     component: InspeccionesComponent,
-    canActivate: [rolesGuard],
-    data: { rolesPermitidos: ['admin', 'supervisor', 'inspector'] }
+    canActivate: [rolesGuard]
   },
 
   // Mi perfil: cualquier usuario con sesión (sin restricción de tipo ni rol).

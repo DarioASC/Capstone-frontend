@@ -14,6 +14,7 @@ export interface Estructura {
   latitud: number;
   longitud: number;
   estado_riesgo: string;
+  empresa?: { id: number; nombre: string } | null;
 }
 
 // Lo que se envía al crear o editar: el tipo va como id.
@@ -23,6 +24,7 @@ export interface EstructuraPayload {
   latitud: number;
   longitud: number;
   estado_riesgo: string;
+  empresa_id?: number | null;
 }
 
 // El token JWT se adjunta solo gracias a authInterceptor.
