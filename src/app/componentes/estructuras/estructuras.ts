@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { EstructuraService, Estructura, TipoEstructura } from '../../servicios/estructura.service';
 import { EmpresaService, EmpresaResumen } from '../../servicios/empresa.service';
 import { AuthService } from '../../servicios/auth.service';
+import { ReporteService, FormatoReporte } from '../../servicios/reporte.service';
 import { MapaUbicacionComponent } from '../mapa-ubicacion/mapa-ubicacion';
 
 interface FormEstructura {
@@ -25,6 +26,10 @@ export class EstructurasComponent implements OnInit {
   private estructuraService = inject(EstructuraService);
   private empresaService = inject(EmpresaService);
   private authService = inject(AuthService);
+  private reporteService = inject(ReporteService);
+
+  // Qué reporte se está generando ahora (para deshabilitar el botón y avisar): '' = ninguno.
+  generandoReporte = signal('');
 
   // Solo el administrador interno crea, edita y da de baja estructuras. Todos los demás
   // (clientes, invitados, supervisores, inspectores) las ven en solo lectura, y cada
@@ -152,6 +157,28 @@ export class EstructurasComponent implements OnInit {
         this.cargarEstructuras();
       },
       error: (err) => this.error.set(this.textoError(err, 'No se pudo dar de baja la estructura.'))
+    });
+  }
+
+  // RF05: descarga el reporte ejecutivo de una estructura (o el general si no se indica).
+  descargarReporte(formato: FormatoReporte, est?: Estructura) {
+    if (this.generandoReporte()) return;
+    this.mensaje.set('');
+    this.error.set('');
+    const clave = `${est?.id ?? 'general'}-${formato}`;
+    this.generandoReporte.set(clave);
+    const peticion = est?.id
+      ? this.reporteService.descargarEstructura(est.id, formato)
+      : this.reporteService.descargarGeneral(formato);
+    peticion.subscribe({
+      next: () => {
+        this.generandoReporte.set('');
+        this.mensaje.set(est ? `Reporte de "${est.nombre}" descargado.` : 'Reporte general descargado.');
+      },
+      error: () => {
+        this.generandoReporte.set('');
+        this.error.set('No se pudo generar el reporte. Intenta nuevamente.');
+      }
     });
   }
 

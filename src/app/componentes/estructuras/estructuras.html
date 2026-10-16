@@ -7,6 +7,19 @@
     <p role="alert" style="color: #f87171; font-weight: bold; margin: 8px 0;">{{ error() }}</p>
   }
 
+  <!-- RF05: reporte ejecutivo consolidado (PDF o JSON), de lo que cada usuario puede ver -->
+  <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px; flex-wrap: wrap;">
+    <strong>Reporte general:</strong>
+    <button type="button" (click)="descargarReporte('pdf')" [disabled]="generandoReporte() !== ''"
+            style="padding: 8px 14px; background: #3b82f6; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      {{ generandoReporte() === 'general-pdf' ? 'Generando…' : 'Descargar PDF' }}
+    </button>
+    <button type="button" (click)="descargarReporte('json')" [disabled]="generandoReporte() !== ''"
+            style="padding: 8px 14px; background: #475569; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      {{ generandoReporte() === 'general-json' ? 'Generando…' : 'Descargar JSON' }}
+    </button>
+  </div>
+
   <!-- FORMULARIO CRUD: solo el administrador interno -->
   @if (esAdmin) {
   <form (ngSubmit)="guardar()" style="background-color: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
@@ -96,6 +109,16 @@
                 <button type="button" (click)="editar(est)" [attr.aria-label]="'Editar estructura ' + est.nombre" style="margin-right: 5px; background-color: #ffc107; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">✏️</button>
                 <button type="button" (click)="eliminar(est)" [attr.aria-label]="'Dar de baja estructura ' + est.nombre" style="margin-right: 5px; background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">🗑️</button>
               }
+              <button type="button" (click)="descargarReporte('pdf', est)" [disabled]="generandoReporte() !== ''"
+                      [attr.aria-label]="'Descargar reporte PDF de ' + est.nombre"
+                      style="margin-right: 5px; background-color: #0f766e; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">
+                {{ generandoReporte() === est.id + '-pdf' ? 'Generando…' : '📄 PDF' }}
+              </button>
+              <button type="button" (click)="descargarReporte('json', est)" [disabled]="generandoReporte() !== ''"
+                      [attr.aria-label]="'Descargar reporte JSON de ' + est.nombre"
+                      style="margin-right: 5px; background-color: #475569; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">
+                JSON
+              </button>
               <button type="button" (click)="alternarMapaFila(est)"
                       [attr.aria-expanded]="filaMapaAbierta() === est.id"
                       [attr.aria-controls]="'mapa-fila-' + est.id"
