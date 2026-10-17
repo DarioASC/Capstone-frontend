@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { API_URL } from '../config/api';
 
 export type FormatoReporte = 'pdf' | 'json';
 
@@ -9,7 +10,7 @@ export type FormatoReporte = 'pdf' | 'json';
 @Injectable({ providedIn: 'root' })
 export class ReporteService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/reportes';
+  private apiUrl = `${API_URL}/reportes`;
 
   descargarEstructura(id: number, formato: FormatoReporte): Observable<HttpResponse<Blob>> {
     return this.pedir(`${this.apiUrl}/estructuras/${id}`, formato, `reporte-estructura-${id}.${formato}`);

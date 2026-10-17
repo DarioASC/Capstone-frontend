@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../config/api';
 
 export interface Empresa {
   id: number;
@@ -30,7 +31,7 @@ export interface EmpresaDatos {
 @Injectable({ providedIn: 'root' })
 export class EmpresaService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/empresas';
+  private apiUrl = `${API_URL}/empresas`;
 
   listar() { return this.http.get<Empresa[]>(this.apiUrl); }
   listarActivas() { return this.http.get<EmpresaResumen[]>(`${this.apiUrl}/activas`); }

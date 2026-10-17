@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { API_URL } from '../config/api';
 
 export interface DiagnosticoResumen {
   id: number;
@@ -54,7 +55,7 @@ export interface InspectorResumen {
 @Injectable({ providedIn: 'root' })
 export class InspeccionService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/inspecciones';
+  private apiUrl = `${API_URL}/inspecciones`;
 
   listar(filtros: FiltrosInspeccion, pagina: number, limite = 10) {
     let params = new HttpParams().set('pagina', pagina).set('limite', limite);
@@ -95,7 +96,7 @@ export class InspeccionService {
 @Injectable({ providedIn: 'root' })
 export class DiagnosticoService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/diagnosticos';
+  private apiUrl = `${API_URL}/diagnosticos`;
 
   obtener(id: number) {
     return this.http.get<DiagnosticoDetalle>(`${this.apiUrl}/${id}`);

@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, of, catchError } from 'rxjs';
+import { API_URL } from '../config/api';
 
 export interface SesionUsuario {
   sub: number;
@@ -16,35 +17,37 @@ const CLAVE_SESION = 'srife_sesion';
   providedIn: 'root'
 })
 export class AuthService {
-  // Ajusta esta URL si tu backend corre en otro puerto
-  private apiUrl = 'http://localhost:3000/usuarios'; 
+  // Autenticación desacoplada: login, sesión, Google y recuperación viven en /auth;
+  // el alta de cuenta (registro) sigue siendo parte de /usuarios.
+  private authUrl = `${API_URL}/auth`;
+  private usuariosUrl = `${API_URL}/usuarios`;
 
   constructor(private http: HttpClient) {
     this.iniciarSincronizacionEntrePestanas();
   }
 
   registrar(usuario: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/registro`, usuario);
+    return this.http.post(`${this.usuariosUrl}/registro`, usuario);
   }
 
   login(credenciales: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/login`, credenciales);
+    return this.http.post(`${this.authUrl}/login`, credenciales);
   }
 
   // Checklist de términos y protección de datos (Google o cuenta que lo requiera).
   // Exige sesión: la cookie identifica a la persona, ya no se manda el correo.
   aceptarTerminos(): Observable<any> {
-    return this.http.post(`${this.apiUrl}/aceptar-terminos`, {});
+    return this.http.post(`${this.authUrl}/aceptar-terminos`, {});
   }
 
   // --- RECUPERACIÓN DE CONTRASEÑA ---
 
   solicitarRecuperacion(email: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/olvide-password`, { email });
+    return this.http.post(`${this.authUrl}/olvide-password`, { email });
   }
 
   restablecerPassword(token: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/restablecer-password`, { token, password });
+    return this.http.post(`${this.authUrl}/restablecer-password`, { token, password });
   }
 
   // --- SESIÓN ---
@@ -85,9 +88,7 @@ export class AuthService {
 
   // Pide al servidor los datos de la sesión actual (la cookie ya viaja sola).
   leerSesionDelServidor(): Observable<SesionUsuario> {
-    return this.http.get<any>(`${this.apiUrl}/perfil`).pipe(
-      map(p => ({ sub: p.id, email: p.email, rol: p.rol, tipo_usuario: p.tipo_usuario, nombre: p.nombre }))
-    );
+    return this.http.get<SesionUsuario>(`${this.authUrl}/sesion`);
   }
 
   // El resumen guardado en el navegador es solo comodidad visual y puede estar
@@ -130,7 +131,7 @@ export class AuthService {
   // El servidor borra la cookie (el navegador no puede: es HttpOnly) y aquí se limpia el resumen.
   cerrarSesion() {
     this.limpiarSesionLocal();
-    this.http.post(`${this.apiUrl}/logout`, {}).subscribe({ error: () => { /* ya quedó cerrada en pantalla */ } });
+    this.http.post(`${this.authUrl}/logout`, {}).subscribe({ error: () => { /* ya quedó cerrada en pantalla */ } });
   }
 
   limpiarSesionLocal() {

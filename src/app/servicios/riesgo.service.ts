@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../config/api';
 
 export interface ResumenEvaluacion {
   estructuras_evaluadas: number;
@@ -16,6 +17,6 @@ export class RiesgoService {
   private http = inject(HttpClient);
 
   evaluarAhora() {
-    return this.http.post<ResumenEvaluacion>('http://localhost:3000/riesgos/evaluar', {});
+    return this.http.post<ResumenEvaluacion>(`${API_URL}/riesgos/evaluar`, {});
   }
 }

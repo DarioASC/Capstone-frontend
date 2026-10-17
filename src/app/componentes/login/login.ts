@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService, SesionUsuario } from '../../servicios/auth.service';
+import { API_URL } from '../../config/api';
 
 @Component({
   selector: 'app-login',
@@ -83,7 +84,7 @@ export class LoginComponent implements OnInit {
 
   // ESTA FUNCIÓN INICIA EL VIAJE
   loginConGoogle() {
-    window.location.href = 'http://localhost:3000/usuarios/google';
+    window.location.href = `${API_URL}/auth/google`;
   }
 
   cambiarModo() {

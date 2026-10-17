@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../config/api';
 
 export interface TipoEstructura {
   id: number;
@@ -31,8 +32,8 @@ export interface EstructuraPayload {
 @Injectable({ providedIn: 'root' })
 export class EstructuraService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/estructuras';
-  private tiposUrl = 'http://localhost:3000/tipos-estructura';
+  private apiUrl = `${API_URL}/estructuras`;
+  private tiposUrl = `${API_URL}/tipos-estructura`;
 
   obtenerEstructuras() {
     return this.http.get<Estructura[]>(this.apiUrl);

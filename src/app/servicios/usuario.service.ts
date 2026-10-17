@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../config/api';
 
 // Forma en que el backend devuelve un usuario al panel admin
 // (nunca incluye contraseña ni id de Google, solo si tiene esos métodos de acceso).
@@ -40,7 +41,7 @@ export interface UsuarioCambios {
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/usuarios';
+  private apiUrl = `${API_URL}/usuarios`;
 
   // --- Mi perfil (cualquier usuario con sesión) ---
   miPerfil() {

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../config/api';
 
 export interface Umbral {
   id: number;
@@ -19,7 +20,7 @@ export interface UmbralPayload {
 @Injectable({ providedIn: 'root' })
 export class UmbralService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/umbrales';
+  private apiUrl = `${API_URL}/umbrales`;
 
   listar() {
     return this.http.get<Umbral[]>(this.apiUrl);

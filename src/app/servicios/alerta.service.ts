@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { API_URL } from '../config/api';
 
 export interface Alerta {
   id: number;
@@ -22,7 +23,7 @@ export interface ResultadoAlertas {
 @Injectable({ providedIn: 'root' })
 export class AlertaService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/alertas';
+  private apiUrl = `${API_URL}/alertas`;
 
   listar(pagina: number, estructuraId: number | null, limite = 10) {
     let params = new HttpParams().set('pagina', pagina).set('limite', limite);
