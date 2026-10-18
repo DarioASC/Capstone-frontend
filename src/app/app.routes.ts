@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { HomeComponent } from './componentes/home/home'; // <--- Import del componente Home
 import { EstructurasComponent } from './componentes/estructuras/estructuras';
 import { InicioComponent } from './componentes/inicio/inicio';
 import { LoginComponent } from './componentes/login/login'; 
@@ -9,61 +10,50 @@ import { UsuariosComponent } from './componentes/usuarios/usuarios';
 import { InspeccionesComponent } from './componentes/inspecciones/inspecciones';
 import { UmbralesComponent } from './componentes/umbrales/umbrales';
 import { AlertasComponent } from './componentes/alertas/alertas';
-import { rolesGuard } from './auth/roles-guard'; // <--- 1. Importamos el guardián que acabas de crear
+import { rolesGuard } from './auth/roles-guard';
 
 export const routes: Routes = [
+  // 1. Ruta pública inicial (Landing Page)
+  { path: 'home', component: HomeComponent },
+
+  // 2. Rutas públicas de Login y Recuperación
   { path: 'login', component: LoginComponent }, 
-  // Pública, igual que 'login': a esta URL llega el enlace del correo de recuperación.
   { path: 'restablecer-password', component: RestablecerPasswordComponent },
   
-  // 2. Protegemos el Inicio: Cualquier usuario logueado puede entrar.
+  // 3. Rutas protegidas tras iniciar sesión
   { 
     path: 'inicio', 
     component: InicioComponent,
     canActivate: [rolesGuard] 
   },
-  
-  // 3. Protegemos las Estructuras: Aquí aplicamos el "Efecto Entra ID". 
-  // Solo los internos (tu equipo) o el cliente que contrató el sistema pueden ver esto.
-  // Los invitados transitorios (EXTERNO_INVITADO) serán bloqueados por el guardián.
   { 
     path: 'estructuras', 
     component: EstructurasComponent,
     canActivate: [rolesGuard],
-    data: { tiposPermitidos: ['INTERNO', 'EXTERNO_CLIENTE'] } // <--- Le pasamos las reglas al guardián
+    data: { tiposPermitidos: ['INTERNO', 'EXTERNO_CLIENTE'] }
   },
-  
-  // 5. Inspecciones (RF03 subir foto, RF10 historial): cualquier usuario con sesión.
-  // Los clientes externos entran en solo lectura y solo ven las de SU empresa (lo filtra el
-  // backend); subir fotos y validar siguen reservados a los roles operativos dentro de la pantalla.
   {
     path: 'inspecciones',
     component: InspeccionesComponent,
     canActivate: [rolesGuard]
   },
-
-  // Mi perfil: cualquier usuario con sesión (sin restricción de tipo ni rol).
-  { path: 'perfil', component: PerfilComponent, canActivate: [rolesGuard] },
-
-  // 4. Gestión de Usuarios y Roles (RF07): solo INTERNOS con rol admin.
-  // (El backend vuelve a exigirlo en cada endpoint: esto es solo la puerta de la pantalla.)
+  { 
+    path: 'perfil', 
+    component: PerfilComponent, 
+    canActivate: [rolesGuard] 
+  },
   {
     path: 'usuarios',
     component: UsuariosComponent,
     canActivate: [rolesGuard],
     data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
   },
-
-  // 4b. Gestión de Empresas clientes: solo INTERNOS con rol admin (igual que el backend).
   {
     path: 'empresas',
     component: EmpresasComponent,
     canActivate: [rolesGuard],
     data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
   },
-
-  // 6. Umbrales (RF09) y Alertas (RF01): solo Administrador interno, igual
-  // que lo exige el backend en cada endpoint (@SoloAdminInterno).
   {
     path: 'umbrales',
     component: UmbralesComponent,
@@ -77,5 +67,7 @@ export const routes: Routes = [
     data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
   },
 
-  { path: '', redirectTo: '/login', pathMatch: 'full' }
+  // Al entrar a la app redirige a /home
+  { path: '', redirectTo: '/home', pathMatch: 'full' },
+  { path: '**', redirectTo: '/home' }
 ];

@@ -1,25 +1,159 @@
+:host-context(body) {
+  app-menu,
+  app-sidebar,
+  .sidebar,
+  .menu-container,
+  aside {
+    display: none !important;
+  }
+
+  main,
+  .main-content,
+  .content,
+  .app-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
 .login-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
-  background: #0f172a; /* Fondo oscuro que hace juego con el menú */
-  color: white;
-  position: fixed; /* Este truco cubre toda la pantalla tapando el app-menu */
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100vw;
+  position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  z-index: 1000; 
+  z-index: 99999;
+  overflow-y: auto;
+  padding: 20px 0;
+
+  background-image: 
+    linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.85)),
+    url('/fondo-login.jpg');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+  color: white;
+}
+
+/* Marca de la empresa (Esquina superior izquierda) */
+.brand-header {
+  position: fixed;
+  top: 25px;
+  left: 35px;
+  z-index: 999999;
+
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    font-family: inherit;
+  }
+
+  span {
+    display: block;
+    font-size: 10px;
+    color: #3b82f6;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+}
+
+/* Botón flotante "Volver al Inicio" (Esquina inferior derecha) */
+.btn-volver-abajo {
+  position: fixed;
+  bottom: 30px;
+  right: 35px;
+  z-index: 999999;
+  background-color: rgba(30, 41, 59, 0.85);
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  transition: all 0.25s ease;
+
+  &:hover {
+    background-color: #3b82f6;
+    border-color: #3b82f6;
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(59, 130, 246, 0.4);
+  }
+
+  &:active {
+    transform: translateY(-1px);
+  }
 }
 
 .login-box {
   background: #1e293b;
-  padding: 40px;
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
   text-align: center;
+  overflow: hidden;
+  padding: 0 40px 40px 40px;
+  position: relative;
+
+  h2 {
+    margin-top: 20px;
+    margin-bottom: 25px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+}
+
+/* Pestañas Superiores */
+.tabs-header {
+  display: flex;
+  margin: 0 -40px 25px -40px;
+  background-color: #0f172a;
+  border-bottom: 1px solid #334155;
+
+  .tab-btn {
+    flex: 1;
+    padding: 16px 10px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border-bottom: 3px solid transparent;
+
+    &:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    &.active {
+      color: #ffffff;
+      border-bottom-color: #3b82f6;
+      background-color: #1e293b;
+    }
+  }
 }
 
 input {
@@ -63,7 +197,10 @@ input {
   gap: 10px;
   font-weight: 500;
   
-  img { width: 20px; }
+  svg {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .divider {
@@ -96,13 +233,11 @@ input {
   }
 }
 
-/* --- Accesibilidad: Indicador visual al navegar con TAB --- */
 input:focus-visible, button:focus-visible, a:focus-visible {
-  outline: 3px solid #3b82f6; /* Borde azul brillante muy notorio */
+  outline: 3px solid #3b82f6;
   outline-offset: 2px;
 }
 
-/* Estilos para el texto legal */
 .legal-box {
   display: flex;
   align-items: flex-start;
@@ -128,9 +263,23 @@ input:focus-visible, button:focus-visible, a:focus-visible {
   }
 }
 
-/* Efecto visual cuando el botón está deshabilitado por no aceptar términos */
 button:disabled {
   background: #475569;
   cursor: not-allowed;
   opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+  .brand-header {
+    top: 15px;
+    left: 20px;
+    h1 { font-size: 24px; }
+  }
+
+  .btn-volver-abajo {
+    bottom: 20px;
+    right: 20px;
+    padding: 10px 18px;
+    font-size: 13px;
+  }
 }

@@ -14,33 +14,28 @@ import { API_URL } from '../../config/api';
 export class LoginComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
-  private route = inject(ActivatedRoute); // <-- Nos permite leer la URL (?token=...)
+  private route = inject(ActivatedRoute);
 
   modoRegistro = false; 
   usuario = { nombre: '', email: '', password: '', acepta_terminos: false };
   mensaje = signal('');
 
-  // --- Recuperación de contraseña ("¿olvidaste tu contraseña?") ---
+  // --- Recuperación de contraseña ---
   modoRecuperar = signal(false);
   emailRecuperar = '';
   enviandoRecuperacion = signal(false);
 
-  // --- Estado para exigir el checklist de términos (Google, o cuenta que aún no los acepta) ---
+  // --- Estado para exigir el checklist de términos ---
   esperandoConsentimientoGoogle = signal(false);
-  // Sesión ya autenticada por el servidor (cookie puesta) pero que aún no se
-  // considera "dentro" de la app hasta aceptar los términos.
   private sesionPendiente: SesionUsuario | null = null;
 
-  // ESTO ATRAPA A GOOGLE CUANDO VUELVE
   ngOnInit() {
     this.route.queryParams.subscribe((params: any) => {
-      // Google nos devuelve este aviso si un administrador desactivó la cuenta.
       if (params['error'] === 'cuenta-desactivada') {
         this.mensaje.set('Tu cuenta está desactivada. Contacta a un administrador.');
         return;
       }
 
-      // Google ya autenticó y el backend dejó la cookie de sesión (el token NO viaja en la URL).
       if (params['google'] === 'ok') {
         this.authService.leerSesionDelServidor().subscribe({
           next: (sesion) => {
@@ -59,7 +54,11 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // La persona marca el checklist y confirma
+  // --- Navegación a Landing Page ---
+  irAHome() {
+    this.router.navigate(['/home']);
+  }
+
   aceptarTerminosGoogle() {
     this.authService.aceptarTerminos().subscribe({
       next: () => {
@@ -74,7 +73,6 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // Rechaza: no se le deja entrar y se cierra la sesión del servidor (borra la cookie)
   cancelarConsentimientoGoogle() {
     this.sesionPendiente = null;
     this.authService.cerrarSesion();
@@ -82,7 +80,6 @@ export class LoginComponent implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  // ESTA FUNCIÓN INICIA EL VIAJE
   loginConGoogle() {
     window.location.href = `${API_URL}/auth/google`;
   }
@@ -92,9 +89,14 @@ export class LoginComponent implements OnInit {
     this.mensaje.set('');
   }
 
+  seleccionarModo(esRegistro: boolean) {
+    this.modoRegistro = esRegistro;
+    this.mensaje.set('');
+  }
+
   mostrarRecuperar() {
     this.modoRecuperar.set(true);
-    this.emailRecuperar = this.usuario.email; // si ya escribió su correo, se lo precargamos
+    this.emailRecuperar = this.usuario.email;
     this.mensaje.set('');
   }
 
@@ -103,9 +105,6 @@ export class LoginComponent implements OnInit {
     this.mensaje.set('');
   }
 
-  // El backend SIEMPRE responde el mismo mensaje genérico (exista o no el correo),
-  // para no revelarle a un desconocido si una cuenta está registrada. Por eso aquí
-  // no hay rama de "error": cualquier respuesta exitosa muestra ese mismo texto.
   enviarRecuperacion() {
     if (!this.emailRecuperar.trim() || this.enviandoRecuperacion()) return;
     this.enviandoRecuperacion.set(true);
@@ -123,11 +122,10 @@ export class LoginComponent implements OnInit {
 
   enviar() {
     if (this.modoRegistro) {
-      // FLUJO DE REGISTRO
       this.authService.registrar(this.usuario).subscribe({
         next: () => {
           this.mensaje.set('¡Registro exitoso! Ahora puedes iniciar sesión.');
-          this.modoRegistro = false; // Vuelve a la pantalla de login
+          this.modoRegistro = false;
         },
         error: (err) => {
           console.error('Error:', err);
@@ -135,14 +133,11 @@ export class LoginComponent implements OnInit {
         }
       });
     } else {
-      // FLUJO DE LOGIN DEFINITIVO
       const credenciales = { email: this.usuario.email, password: this.usuario.password };
       
       this.authService.login(credenciales).subscribe({
         next: (respuesta: any) => {
-          // El JWT ya quedó en la cookie HttpOnly; aquí solo llega el resumen de sesión.
           if (respuesta.requiere_terminos) {
-            // La cookie ya es de ESTA persona: se descarta cualquier resumen de otra sesión.
             this.authService.limpiarSesionLocal();
             this.sesionPendiente = respuesta.sesion;
             this.usuario.acepta_terminos = false;
