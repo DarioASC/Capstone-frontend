@@ -12,7 +12,8 @@ const ESTADO_EN_RIESGO = 'En Riesgo';
   selector: 'app-inicio',
   standalone: true,
   imports: [RouterLink],
-  templateUrl: './inicio.html'
+  templateUrl: './inicio.html',
+  styleUrl: './inicio.scss'
 })
 export class InicioComponent implements OnInit {
   private authService = inject(AuthService);
@@ -24,9 +25,6 @@ export class InicioComponent implements OnInit {
   tipo: string | null = '';
   rol: string | null = '';
 
-  // RF12: mapa de riesgos del dashboard. Se arma con los datos reales de
-  // /estructuras (su estado_riesgo ya lo mantiene solo RiesgosService) y
-  // /alertas (solo para el Administrador, que es quien puede verlas).
   estructuras = signal<Estructura[]>([]);
   alertasRecientes = signal<Alerta[]>([]);
   cargando = signal(true);
@@ -51,8 +49,6 @@ export class InicioComponent implements OnInit {
       error: () => { this.error.set('No se pudo cargar el estado de las estructuras.'); this.cargando.set(false); }
     });
 
-    // Las alertas son solo del Administrador: para otros roles, el backend
-    // respondería 403, así que ni se pide.
     if (this.esAdmin()) {
       this.alertaService.listar(1, null, 5).subscribe({
         next: (res) => this.alertasRecientes.set(res.datos),

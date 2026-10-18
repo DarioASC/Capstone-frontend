@@ -5,7 +5,7 @@ import { AuthService } from '../../servicios/auth.service';
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive], // <-- Agregamos RouterLinkActive aquí
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './menu.html',
   styleUrl: './menu.scss'
 })
@@ -30,13 +30,15 @@ export class MenuComponent {
     this.router.navigate(['/login']);
   }
 
-  // El menú vive siempre en pantalla (también antes de iniciar sesión), por eso
-  // esto es un método y no una propiedad fija: se re-evalúa con cada cambio.
   esAdminInterno(): boolean {
     return this.authService.obtenerTipoUsuario() === 'INTERNO' && this.authService.obtenerRol() === 'admin';
   }
 
-  // Inspecciones: solo quien tiene un rol operativo (los clientes externos no tienen rol).
+  // --- Oculta "Estructuras Físicas" si es EXTERNO_INVITADO ---
+  puedeVerEstructuras(): boolean {
+    return this.authService.obtenerTipoUsuario() !== 'EXTERNO_INVITADO';
+  }
+
   tieneRolOperativo(): boolean {
     return ['admin', 'supervisor', 'inspector'].includes(this.authService.obtenerRol() ?? '');
   }

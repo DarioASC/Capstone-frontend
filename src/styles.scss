@@ -31,3 +31,17 @@ textarea:focus-visible,
 .skip-link:focus {
   top: 0;
 }
+/* Imagen de fondo global fijada para el sitio */
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: #0b1320 url('/fondo-dashboard.jpg') no-repeat center center fixed !important;
+  background-size: cover !important;
+  color: #ffffff;
+}
+
+/* Elimina cualquier fondo blanco predeterminado */
+main, .content, .main-content, app-root > div, router-outlet + * {
+  background: transparent !important;
+}

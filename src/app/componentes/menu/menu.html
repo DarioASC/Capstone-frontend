@@ -1,25 +1,29 @@
 <nav class="sidebar">
+  <!-- Encabezado de la barra lateral -->
   <div class="logo-container">
     <div class="icon-logo">🏢</div>
-    <h2>Panel SRIFE</h2>
+    <h2>SRIFE</h2>
   </div>
 
   <div class="divider"></div>
 
   <ul class="nav-links">
     <li>
-      <!-- El routerLinkActive="active" iluminará este botón cuando estés en Inicio -->
       <a routerLink="/inicio" routerLinkActive="active">
         <span class="icon">📊</span>
         <span class="text">Dashboard</span>
       </a>
     </li>
-    <li>
-      <a routerLink="/estructuras" routerLinkActive="active">
-        <span class="icon">🏗️</span>
-        <span class="text">Estructuras Físicas</span>
-      </a>
-    </li>
+
+    @if (puedeVerEstructuras()) {
+      <li>
+        <a routerLink="/estructuras" routerLinkActive="active">
+          <span class="icon">🏗️</span>
+          <span class="text">Estructuras Físicas</span>
+        </a>
+      </li>
+    }
+
     @if (esAdminInterno()) {
       <li>
         <a routerLink="/usuarios" routerLinkActive="active">

@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Segoe+UI:wght@400;500;600&display=swap');
+
 .sidebar {
   width: 250px;
   height: 100vh;
@@ -9,30 +11,36 @@
   left: 0;
   display: flex;
   flex-direction: column;
-  box-shadow: 4px 0 15px rgba(0,0,0,0.3);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.3);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
+/* Encabezado del logo y marca */
 .logo-container {
   display: flex;
   align-items: center;
   padding: 25px 20px;
-  gap: 15px;
+  gap: 14px;
 
   .icon-logo {
-    font-size: 24px;
-    background: #3b82f6; /* Azul brillante */
+    font-size: 22px;
+    background: #3b82f6;
     padding: 8px;
     border-radius: 10px;
     box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   h2 {
     margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: #f8fafc;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-transform: uppercase;
   }
 }
 
@@ -58,7 +66,7 @@
       color: #cbd5e1;
       text-decoration: none;
       border-radius: 8px;
-      transition: all 0.3s ease; /* Transición suave al pasar el mouse */
+      transition: all 0.3s ease;
       gap: 15px;
 
       .icon {
@@ -70,21 +78,19 @@
         font-weight: 500;
       }
 
-      /* Efecto al pasar el mouse (Hover) */
       &:hover {
         background: rgba(255, 255, 255, 0.1);
         color: #ffffff;
-        transform: translateX(5px); /* Se mueve un poquito a la derecha */
+        transform: translateX(5px);
       }
 
-      /* Estilo que Angular aplica automáticamente al menú en el que estamos */
       &.active {
         background: #3b82f6;
         color: white;
         box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
-        
+
         &:hover {
-          transform: none; /* Quitamos el movimiento si ya está seleccionado */
+          transform: none;
         }
       }
     }
