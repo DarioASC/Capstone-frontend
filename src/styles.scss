@@ -49,8 +49,6 @@ main, .content, .main-content, app-root > div, router-outlet + * {
 
 /* =====================================================================
    SRIFE · Estilos globales para pantallas pequeñas (responsive)
-   Este archivo se importa al FINAL de src/styles.scss:   @import './responsive';
-   No define colores de fondo: eso sigue en styles.scss.
    ===================================================================== */
 
 /* Estilos de Leaflet (mapas). Sin esto los mosaicos del mapa se salen de su caja
