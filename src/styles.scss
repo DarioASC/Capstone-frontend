@@ -45,3 +45,79 @@ html, body {
 main, .content, .main-content, app-root > div, router-outlet + * {
   background: transparent !important;
 }
+
+
+/* =====================================================================
+   SRIFE · Estilos globales para pantallas pequeñas (responsive)
+   Este archivo se importa al FINAL de src/styles.scss:   @import './responsive';
+   No define colores de fondo: eso sigue en styles.scss.
+   ===================================================================== */
+
+/* Estilos de Leaflet (mapas). Sin esto los mosaicos del mapa se salen de su caja
+   (la regla `img { max-width: 100% }` de más abajo los deforma). */
+@import 'leaflet/dist/leaflet.css';
+
+body { overflow-x: hidden; } /* nunca scroll lateral de toda la página */
+img, svg, video { max-width: 100%; height: auto; }
+
+/* Área de contenido: deja lugar al menú lateral en escritorio. */
+.contenido { margin-left: 250px; padding: 20px; min-width: 0; }
+
+/* =====================================================================
+   RESPONSIVE
+   ≤ 900 px  (tablet y celular): menú escondido + barra superior, contenido a ancho completo.
+   ≤ 600 px  (celular): formularios en una columna, tablas convertidas en tarjetas.
+   Las reglas llevan !important porque varias pantallas usan estilos en línea.
+   ===================================================================== */
+@media (max-width: 900px) {
+  .contenido { margin-left: 0; padding: 68px 12px 24px; }
+}
+
+@media (max-width: 600px) {
+  h2 { font-size: 1.35rem; }
+
+  /* Formularios: una columna, campos al ancho completo, texto de 16px
+     (evita que iOS haga zoom automático al enfocar un campo). */
+  .campos, .fila-form, .acciones-panel, .acciones-form { flex-direction: column !important; align-items: stretch !important; }
+  .campo { min-width: 0 !important; width: 100% !important; }
+  .campo input, .campo select, .fila-form input, .fila-form select { width: 100% !important; box-sizing: border-box; font-size: 16px; min-height: 44px; }
+  .btn, .fila-form + button, form button { min-height: 44px; }
+  .acciones-form .btn, .acciones-panel .btn { width: 100%; }
+  .panel, .tarjeta { padding: 12px !important; }
+
+  /* Paginación: botones grandes y que puedan bajar de línea. */
+  .paginacion { flex-wrap: wrap; gap: 10px !important; }
+  .paginacion button, .paginacion .btn { min-height: 44px; }
+
+  /* Tablas → tarjetas. Cada celda muestra su título (atributo data-label). */
+  .tabla-scroll, .tabla-wrap { overflow-x: visible !important; }
+  table.tabla-cards { border: 0 !important; background: transparent !important; width: 100% !important; }
+  table.tabla-cards thead {
+    /* Se oculta a la vista pero sigue disponible para lectores de pantalla. */
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  table.tabla-cards, table.tabla-cards tbody, table.tabla-cards tr, table.tabla-cards td { display: block; width: 100%; box-sizing: border-box; }
+  table.tabla-cards tr {
+    background: #1e1e1e; border: 1px solid #444; border-radius: 10px;
+    margin-bottom: 12px; padding: 4px 0; overflow: hidden;
+  }
+  table.tabla-cards td {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    border: 0 !important; border-bottom: 1px solid #2f2f2f !important;
+    padding: 9px 12px !important; text-align: right; word-break: break-word;
+  }
+  table.tabla-cards td:last-child { border-bottom: 0 !important; }
+  /* Etiquetas y botones no se parten en dos líneas; si no caben, bajan de renglón. */
+  table.tabla-cards td { flex-wrap: wrap; }
+  table.tabla-cards td > * { white-space: nowrap; margin-left: auto; }
+  table.tabla-cards td[data-label]::before {
+    content: attr(data-label); flex: 0 0 38%; text-align: left;
+    font-size: 0.8rem; font-weight: 600; color: #94a3b8;
+  }
+  table.tabla-cards td.acciones, table.tabla-cards td[data-label="Acciones"] {
+    flex-wrap: wrap; justify-content: flex-end; white-space: normal !important;
+  }
+  table.tabla-cards td.acciones .btn, table.tabla-cards td[data-label="Acciones"] button { min-height: 40px; margin: 2px !important; }
+  /* Filas especiales (vacío, foto, mapa, validación): sin título, a ancho completo. */
+  table.tabla-cards td:not([data-label]) { display: block; text-align: center; }
+}

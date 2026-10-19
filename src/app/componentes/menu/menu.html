@@ -1,4 +1,20 @@
-<nav class="sidebar">
+@if (estaAutenticado()) {
+  <!-- Barra superior: solo se ve en celular/tablet. Abre y cierra el menú lateral. -->
+  <header class="barra-movil">
+    <button type="button" class="btn-menu" (click)="alternar()"
+            [attr.aria-expanded]="abierto()" aria-controls="menu-lateral"
+            [attr.aria-label]="abierto() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'">
+      {{ abierto() ? '✕' : '☰' }}
+    </button>
+    <span class="titulo-movil">🏢 SRIFE</span>
+  </header>
+}
+
+@if (abierto()) {
+  <div class="fondo-menu" (click)="cerrar()" aria-hidden="true"></div>
+}
+
+<nav id="menu-lateral" class="sidebar" [class.abierto]="abierto()" aria-label="Navegación principal">
   <!-- Encabezado de la barra lateral -->
   <div class="logo-container">
     <div class="icon-logo">🏢</div>
@@ -7,7 +23,7 @@
 
   <div class="divider"></div>
 
-  <ul class="nav-links">
+  <ul class="nav-links" (click)="cerrar()">
     <li>
       <a routerLink="/inicio" routerLinkActive="active">
         <span class="icon">📊</span>
@@ -66,7 +82,7 @@
 
   @if (estaAutenticado()) {
     <div class="usuario-caja">
-      <a routerLink="/perfil" routerLinkActive="active" class="perfil-link" aria-label="Ver mi perfil">
+      <a routerLink="/perfil" routerLinkActive="active" class="perfil-link" aria-label="Ver mi perfil" (click)="cerrar()">
         <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
         <span class="perfil-texto">
           <span class="perfil-nombre">{{ nombre() }}</span>

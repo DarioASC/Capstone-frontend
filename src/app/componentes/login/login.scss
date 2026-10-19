@@ -269,17 +269,52 @@ button:disabled {
   opacity: 0.7;
 }
 
+/* ---------- Responsive ---------- */
 @media (max-width: 600px) {
+  /* El contenedor pasa a columna: marca arriba, tarjeta en medio, botón "Volver" abajo.
+     Así nada queda tapando el formulario cuando la pantalla es baja o aparece el teclado. */
+  .login-container {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 16px 12px 24px;
+    gap: 16px;
+    background-attachment: scroll; /* en celulares "fixed" se ve entrecortado */
+  }
+
   .brand-header {
-    top: 15px;
-    left: 20px;
+    position: static;
+    align-self: flex-start;
     h1 { font-size: 24px; }
   }
 
   .btn-volver-abajo {
-    bottom: 20px;
-    right: 20px;
+    position: static;
+    align-self: center;
+    min-height: 44px;
     padding: 10px 18px;
     font-size: 13px;
   }
+
+  .login-box {
+    padding: 0 20px 28px;
+    margin: auto 0; /* si sobra espacio, centra la tarjeta; si no, fluye normal */
+  }
+
+  .tabs-header {
+    margin: 0 -20px 20px -20px;
+    .tab-btn { padding: 16px 6px; font-size: 13px; min-height: 48px; }
+  }
+
+  /* 16px evita que iOS haga zoom al tocar un campo; 44px de alto = cómodo para el dedo. */
+  input:not([type="checkbox"]) { font-size: 16px; min-height: 44px; }
+  .btn-principal, .btn-google { min-height: 46px; }
+  .legal-box label { font-size: 12px; }
+  .legal-box input[type="checkbox"] { min-width: 20px; min-height: 20px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  /* Celular acostado: la marca y el botón dejan de flotar para no tapar el formulario. */
+  .brand-header, .btn-volver-abajo { position: static; }
+  .login-container { flex-direction: column; justify-content: flex-start; align-items: center; gap: 12px; }
 }

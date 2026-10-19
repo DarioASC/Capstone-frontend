@@ -25,7 +25,7 @@
   <form (ngSubmit)="guardar()" style="background-color: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
     <h3>{{ editando ? 'Editar Estructura' : 'Nueva Estructura' }}</h3>
 
-    <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+    <div class="fila-form" style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
       <input type="text" name="nombre" [(ngModel)]="form.nombre" placeholder="Nombre (Ej. Bodega Sur)" aria-label="Nombre de la estructura" style="padding: 8px; border-radius: 4px;">
 
       <select name="tipo" [(ngModel)]="form.tipo_estructura_id" aria-label="Tipo de estructura" style="padding: 8px; border-radius: 4px;">
@@ -80,8 +80,8 @@
   }
 
   <!-- TABLA DE DATOS -->
-  <div style="overflow-x: auto;">
-    <table border="1" style="width: 100%; text-align: left; border-collapse: collapse; background-color: #1e1e1e;">
+  <div class="tabla-wrap" style="overflow-x: auto;">
+    <table class="tabla-cards" border="1" style="width: 100%; text-align: left; border-collapse: collapse; background-color: #1e1e1e;">
       <thead style="background-color: #333;">
         <tr>
           <th scope="col" style="padding: 10px;">ID</th>
@@ -96,15 +96,15 @@
       <tbody>
         @for (est of listaEstructuras(); track est.id) {
           <tr>
-            <td style="padding: 10px;">{{ est.id }}</td>
-            <td style="padding: 10px;">{{ est.nombre }}</td>
-            <td style="padding: 10px;">{{ est.tipo_estructura?.nombre ?? 'Sin tipo' }}</td>
-            <td style="padding: 10px;">{{ est.empresa?.nombre ?? 'Sin empresa' }}</td>
-            <td style="padding: 10px;">{{ est.latitud }}, {{ est.longitud }}</td>
-            <td style="padding: 10px;">
+            <td data-label="ID" style="padding: 10px;">{{ est.id }}</td>
+            <td data-label="Nombre" style="padding: 10px;">{{ est.nombre }}</td>
+            <td data-label="Tipo" style="padding: 10px;">{{ est.tipo_estructura?.nombre ?? 'Sin tipo' }}</td>
+            <td data-label="Empresa" style="padding: 10px;">{{ est.empresa?.nombre ?? 'Sin empresa' }}</td>
+            <td data-label="Coordenadas" style="padding: 10px;">{{ est.latitud }}, {{ est.longitud }}</td>
+            <td data-label="Estado de Riesgo" style="padding: 10px;">
               <span style="background-color: #17a2b8; padding: 5px; border-radius: 5px;">{{ est.estado_riesgo }}</span>
             </td>
-            <td style="padding: 10px; white-space: nowrap;">
+            <td data-label="Acciones" style="padding: 10px; white-space: nowrap;">
               @if (esAdmin) {
                 <button type="button" (click)="editar(est)" [attr.aria-label]="'Editar estructura ' + est.nombre" style="margin-right: 5px; background-color: #ffc107; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">✏️</button>
                 <button type="button" (click)="eliminar(est)" [attr.aria-label]="'Dar de baja estructura ' + est.nombre" style="margin-right: 5px; background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">🗑️</button>

@@ -155,7 +155,7 @@
 /* Grilla de tarjetas inferiores */
 .modules-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); /* min(): nunca más ancho que la pantalla */
   gap: 1.2rem;
 }
 
@@ -236,4 +236,40 @@
   padding: 0.8rem;
   border-radius: 8px;
   font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+.dashboard-card { min-width: 0; }
+.status-banner ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+
+@media (max-width: 900px) {
+  .kpis-row { grid-template-columns: repeat(2, 1fr); } /* 2 x 2 en tablet, en vez de 3 + 1 */
+  .main-dashboard-wrapper { padding: 0.5rem 0; min-height: auto; }
+  .dashboard-card { padding: 1.2rem; }
+}
+
+@media (max-width: 600px) {
+  .dashboard-card { padding: 1rem; gap: 1.1rem; border-radius: 10px; }
+  .account-info-bar { font-size: 0.82rem; padding: 0.6rem 0.8rem; word-break: break-word; }
+
+  /* Contadores: 2 por fila en el celular. */
+  .kpis-row { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .kpi-box {
+    padding: 0.9rem 0.5rem;
+    .kpi-img { width: 38px; height: 38px; }
+    .badge-ring { width: 50px; height: 50px; min-width: 50px; min-height: 50px; span { font-size: 1.25rem; } }
+    .kpi-text { font-size: 0.8rem; }
+  }
+
+  .status-banner { font-size: 0.88rem; padding: 0.75rem 0.9rem; }
+
+  /* Tarjetas de módulos: icono arriba y botón a todo el ancho. */
+  .module-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.1rem;
+    .module-icon { width: 64px; height: 64px; }
+    .module-body { width: 100%; align-items: stretch; }
+    .module-body .btn-action { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+  }
 }

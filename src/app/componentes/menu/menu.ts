@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../servicios/auth.service';
 
@@ -13,6 +13,16 @@ export class MenuComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
+  // Solo importa en pantallas chicas: ahí el menú lateral queda escondido hasta que se abre.
+  abierto = signal(false);
+
+  alternar() { this.abierto.update(v => !v); }
+  cerrar() { this.abierto.set(false); }
+
+  // Escape cierra el menú (accesibilidad con teclado).
+  @HostListener('document:keydown.escape')
+  alEscape() { this.cerrar(); }
+
   estaAutenticado(): boolean {
     return this.authService.estaAutenticado();
   }
@@ -26,6 +36,7 @@ export class MenuComponent {
   }
 
   cerrarSesion() {
+    this.cerrar();
     this.authService.cerrarSesion();
     this.router.navigate(['/login']);
   }

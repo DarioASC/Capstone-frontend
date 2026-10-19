@@ -41,7 +41,7 @@
   </form>
 
   <div class="tabla-scroll">
-    <table>
+    <table class="tabla-cards">
       <caption class="solo-lectores">Lista de empresas clientes registradas en SRIFE</caption>
       <thead>
         <tr>
@@ -59,15 +59,15 @@
       <tbody>
         @for (e of empresas(); track e.id) {
           <tr [class.inactivo]="!e.activo">
-            <td>{{ e.id }}</td>
-            <td>{{ e.nombre }}</td>
-            <td>{{ e.rut ?? '—' }}</td>
-            <td>{{ e.direccion ?? '—' }}</td>
-            <td>{{ e.telefono_contacto ?? '—' }}</td>
-            <td>{{ e.cantidad_usuarios ?? 0 }}</td>
-            <td>{{ e.cantidad_estructuras ?? 0 }}</td>
-            <td><span class="etiqueta" [class.on]="e.activo">{{ e.activo ? 'Activa' : 'Desactivada' }}</span></td>
-            <td class="acciones">
+            <td data-label="ID">{{ e.id }}</td>
+            <td data-label="Nombre">{{ e.nombre }}</td>
+            <td data-label="RUT">{{ e.rut ?? '—' }}</td>
+            <td data-label="Dirección">{{ e.direccion ?? '—' }}</td>
+            <td data-label="Teléfono">{{ e.telefono_contacto ?? '—' }}</td>
+            <td data-label="Usuarios">{{ e.cantidad_usuarios ?? 0 }}</td>
+            <td data-label="Estructuras">{{ e.cantidad_estructuras ?? 0 }}</td>
+            <td data-label="Estado"><span class="etiqueta" [class.on]="e.activo">{{ e.activo ? 'Activa' : 'Desactivada' }}</span></td>
+            <td data-label="Acciones" class="acciones">
               <button type="button" class="btn mini editar" (click)="editar(e)"
                       [attr.aria-label]="'Editar la empresa ' + e.nombre">Editar</button>
               @if (e.activo) {

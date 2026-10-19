@@ -23,7 +23,7 @@
   </div>
 
   <div class="tabla-scroll">
-    <table>
+    <table class="tabla-cards">
       <caption class="solo-lectores">Historial de alertas climáticas, {{ resultado().total }} resultados</caption>
       <thead>
         <tr>
@@ -36,10 +36,10 @@
       <tbody>
         @for (a of resultado().datos; track a.id) {
           <tr>
-            <td>{{ a.fecha_emision | date:'dd-MM-yyyy HH:mm' }}</td>
-            <td>{{ a.estructura?.nombre ?? '—' }}</td>
-            <td>{{ a.descripcion }}</td>
-            <td><span class="etiqueta" [class.si]="a.notificada">{{ a.notificada ? 'Sí' : 'Pendiente' }}</span></td>
+            <td data-label="Fecha">{{ a.fecha_emision | date:'dd-MM-yyyy HH:mm' }}</td>
+            <td data-label="Estructura">{{ a.estructura?.nombre ?? '—' }}</td>
+            <td data-label="Descripción">{{ a.descripcion }}</td>
+            <td data-label="Notificada"><span class="etiqueta" [class.si]="a.notificada">{{ a.notificada ? 'Sí' : 'Pendiente' }}</span></td>
           </tr>
         } @empty {
           <tr>

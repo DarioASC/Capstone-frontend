@@ -75,7 +75,7 @@
 
   <!-- TABLA -->
   <div class="tabla-scroll">
-    <table>
+    <table class="tabla-cards">
       <caption class="solo-lectores">Lista de usuarios registrados en SRIFE</caption>
       <thead>
         <tr>
@@ -94,18 +94,18 @@
       <tbody>
         @for (u of usuarios(); track u.id) {
           <tr [class.inactivo]="!u.activo">
-            <td>{{ u.id }}</td>
-            <td>{{ u.nombre }} @if (u.id === miId) { <em>(tú)</em> }</td>
-            <td>{{ u.email }}</td>
-            <td>{{ etiquetaTipo(u.tipo_usuario) }}</td>
-            <td>{{ u.rol ?? 'Sin rol' }}</td>
-            <td>{{ u.empresa?.nombre ?? 'Sin empresa' }}</td>
-            <td>{{ u.con_password ? 'Contraseña' : '' }}{{ u.con_password && u.con_google ? ' + ' : '' }}{{ u.con_google ? 'Google' : '' }}</td>
-            <td>{{ u.acepta_terminos ? 'Aceptados' : 'Pendientes' }}</td>
-            <td>
+            <td data-label="ID">{{ u.id }}</td>
+            <td data-label="Nombre">{{ u.nombre }} @if (u.id === miId) { <em>(tú)</em> }</td>
+            <td data-label="Correo">{{ u.email }}</td>
+            <td data-label="Tipo">{{ etiquetaTipo(u.tipo_usuario) }}</td>
+            <td data-label="Rol">{{ u.rol ?? 'Sin rol' }}</td>
+            <td data-label="Empresa">{{ u.empresa?.nombre ?? 'Sin empresa' }}</td>
+            <td data-label="Acceso">{{ u.con_password ? 'Contraseña' : '' }}{{ u.con_password && u.con_google ? ' + ' : '' }}{{ u.con_google ? 'Google' : '' }}</td>
+            <td data-label="Términos">{{ u.acepta_terminos ? 'Aceptados' : 'Pendientes' }}</td>
+            <td data-label="Estado">
               <span class="etiqueta" [class.on]="u.activo">{{ u.activo ? 'Activo' : 'Desactivado' }}</span>
             </td>
-            <td class="acciones">
+            <td data-label="Acciones" class="acciones">
               <button type="button" class="btn mini editar" (click)="editar(u)"
                       [attr.aria-label]="'Editar a ' + u.nombre">Editar</button>
               @if (u.id !== miId) {

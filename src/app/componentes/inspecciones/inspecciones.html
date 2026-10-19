@@ -95,7 +95,7 @@
 
   <!-- TABLA -->
   <div class="tabla-scroll">
-    <table>
+    <table class="tabla-cards">
       <caption class="solo-lectores">Historial de inspecciones, {{ resultado().total }} resultados</caption>
       <thead>
         <tr>
@@ -114,23 +114,23 @@
       <tbody>
         @for (i of resultado().datos; track i.id) {
           <tr>
-            <td>{{ i.id }}</td>
-            <td>{{ i.fecha | date:'dd-MM-yyyy HH:mm' }}</td>
-            <td>{{ i.estructura?.nombre ?? '—' }}</td>
-            <td>{{ i.usuario?.nombre ?? '—' }}</td>
-            <td><span class="etiqueta" [class]="'etiqueta e-' + i.estado_procesamiento">{{ etiquetaEstado(i.estado_procesamiento) }}</span>
+            <td data-label="N°">{{ i.id }}</td>
+            <td data-label="Fecha">{{ i.fecha | date:'dd-MM-yyyy HH:mm' }}</td>
+            <td data-label="Estructura">{{ i.estructura?.nombre ?? '—' }}</td>
+            <td data-label="Inspector">{{ i.usuario?.nombre ?? '—' }}</td>
+            <td data-label="Estado"><span class="etiqueta" [class]="'etiqueta e-' + i.estado_procesamiento">{{ etiquetaEstado(i.estado_procesamiento) }}</span>
               @if (i.estado_procesamiento === 'ERROR' && puedeSubir) {
                 <button type="button" class="btn mini" (click)="reintentar(i)"
                         [attr.aria-label]="'Reintentar el análisis de la inspección ' + i.id">Reintentar</button>
               }
             </td>
-            <td>
+            <td data-label="Nivel de daño">
               {{ etiquetaNivel(i.diagnostico?.nivel_dano) }}
               @if (i.diagnostico?.validacion_manual) {
                 <span class="marca-validado">✓ validado{{ i.diagnostico?.validado_por ? ' por ' + i.diagnostico?.validado_por : '' }}</span>
               }
             </td>
-            <td>
+            <td data-label="Foto">
               @if (i.tiene_imagen) {
                 <button type="button" class="btn mini" (click)="alternarFoto(i)"
                         [attr.aria-expanded]="estaAbierta(i.id)"
@@ -143,7 +143,7 @@
               }
             </td>
             @if (puedeValidar) {
-              <td>
+              <td data-label="Validación">
                 @if (i.diagnostico) {
                   <button type="button" class="btn mini validar" (click)="abrirValidacion(i)"
                           [attr.aria-expanded]="estaValidando(i.id)"
