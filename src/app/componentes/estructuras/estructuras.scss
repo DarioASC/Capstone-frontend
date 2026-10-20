@@ -1,0 +1,43 @@
+
+/* ---------- Botón "Nueva estructura" ---------- */
+.btn-nuevo {
+  padding: 10px 16px; background: #4caf50; color: white; border: none; border-radius: 6px;
+  font-weight: 600; cursor: pointer; font-family: inherit;
+  &:hover { background: #43a047; }
+}
+
+/* ---------- Ventana emergente (crear / editar) ---------- */
+dialog.modal {
+  box-sizing: border-box;
+  width: min(760px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  background: #2a2a2a;
+  color: white;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+
+  &::backdrop { background: rgba(0, 0, 0, 0.65); }
+  h3 { margin: 0 0 12px; }
+}
+
+.error-modal { color: #f87171; font-weight: bold; margin: 0 0 12px; }
+
+.acciones-modal {
+  display: flex; justify-content: flex-end; gap: 10px;
+  button { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; color: white; font-weight: 600; font-family: inherit; }
+  .btn-cancelar { background: #666; }
+  .btn-guardar { background: #4caf50; }
+  .btn-guardar:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+/* Celular: la ventana ocupa toda la pantalla y los botones, todo el ancho. */
+@media (max-width: 600px) {
+  dialog.modal {
+    width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0;
+    border-radius: 0; border: 0; padding: 16px;
+  }
+  .acciones-modal { flex-direction: column-reverse; button { min-height: 46px; } }
+}

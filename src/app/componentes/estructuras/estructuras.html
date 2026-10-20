@@ -20,63 +20,11 @@
     </button>
   </div>
 
-  <!-- FORMULARIO CRUD: solo el administrador interno -->
+  <!-- Crear: solo el administrador interno (el formulario vive en la ventana emergente de más abajo) -->
   @if (esAdmin) {
-  <form (ngSubmit)="guardar()" style="background-color: #2a2a2a; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
-    <h3>{{ editando ? 'Editar Estructura' : 'Nueva Estructura' }}</h3>
-
-    <div class="fila-form" style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
-      <input type="text" name="nombre" [(ngModel)]="form.nombre" placeholder="Nombre (Ej. Bodega Sur)" aria-label="Nombre de la estructura" style="padding: 8px; border-radius: 4px;">
-
-      <select name="tipo" [(ngModel)]="form.tipo_estructura_id" aria-label="Tipo de estructura" style="padding: 8px; border-radius: 4px;">
-        <option [ngValue]="null">Selecciona un tipo…</option>
-        @for (t of tipos(); track t.id) {
-          <option [ngValue]="t.id">{{ t.nombre }}</option>
-        }
-      </select>
-
-      <input type="number" name="latitud" step="any" [(ngModel)]="form.latitud" placeholder="Latitud" aria-label="Latitud" style="padding: 8px; border-radius: 4px;">
-      <input type="number" name="longitud" step="any" [(ngModel)]="form.longitud" placeholder="Longitud" aria-label="Longitud" style="padding: 8px; border-radius: 4px;">
-
-      <select name="estado" [(ngModel)]="form.estado_riesgo" aria-label="Estado de riesgo" style="padding: 8px; border-radius: 4px;">
-        <option value="Sin Riesgo">Sin Riesgo</option>
-        <option value="Precaucion">Precaución</option>
-        <option value="Peligro">Peligro Crítico</option>
-      </select>
-
-      <select name="empresa" [(ngModel)]="form.empresa_id" aria-label="Empresa dueña de la estructura" style="padding: 8px; border-radius: 4px;">
-        <option [ngValue]="null">Sin empresa</option>
-        @for (e of empresas(); track e.id) {
-          <option [ngValue]="e.id">{{ e.nombre }}</option>
-        }
-      </select>
+    <div style="margin-bottom: 15px;">
+      <button type="button" class="btn-nuevo" (click)="nuevo()">➕ Nueva estructura</button>
     </div>
-
-    <!-- Vista previa en el mapa: se actualiza sola apenas lat/long son números válidos -->
-    <app-mapa-ubicacion
-      [latitud]="form.latitud"
-      [longitud]="form.longitud"
-      [etiqueta]="form.nombre || 'Nueva estructura'"
-      style="display: block; margin-bottom: 10px;">
-    </app-mapa-ubicacion>
-
-    <button
-      type="submit"
-      [disabled]="!formularioValido || guardando()"
-      [style.opacity]="(!formularioValido || guardando()) ? '0.5' : '1'"
-      style="padding: 10px 15px; background-color: #4CAF50; color: white; border: none; cursor: pointer; border-radius: 4px;">
-      {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Guardar') }}
-    </button>
-
-    @if (editando) {
-      <button
-        type="button"
-        (click)="limpiarFormulario()"
-        style="margin-left: 10px; padding: 10px 15px; background-color: #666; color: white; border: none; cursor: pointer; border-radius: 4px;">
-        Cancelar
-      </button>
-    }
-  </form>
   }
 
   <!-- TABLA DE DATOS -->
@@ -143,4 +91,61 @@
       </tbody>
     </table>
   </div>
+
+  <!-- VENTANA EMERGENTE: crear y editar (solo el administrador interno) -->
+  @if (esAdmin) {
+    <dialog #dialogo class="modal" aria-labelledby="titulo-modal" (close)="alCerrarDialogo()">
+      @if (dialogoAbierto()) {
+        <form (ngSubmit)="guardar()">
+          <h3 id="titulo-modal">{{ editando ? 'Editar Estructura' : 'Nueva Estructura' }}</h3>
+
+          @if (errorFormulario()) {
+            <p role="alert" class="error-modal">{{ errorFormulario() }}</p>
+          }
+
+          <div class="fila-form" style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+            <input type="text" name="nombre" [(ngModel)]="form.nombre" placeholder="Nombre (Ej. Bodega Sur)" aria-label="Nombre de la estructura" style="padding: 8px; border-radius: 4px;">
+
+            <select name="tipo" [(ngModel)]="form.tipo_estructura_id" aria-label="Tipo de estructura" style="padding: 8px; border-radius: 4px;">
+              <option [ngValue]="null">Selecciona un tipo…</option>
+              @for (t of tipos(); track t.id) {
+                <option [ngValue]="t.id">{{ t.nombre }}</option>
+              }
+            </select>
+
+            <input type="number" name="latitud" step="any" [(ngModel)]="form.latitud" placeholder="Latitud" aria-label="Latitud" style="padding: 8px; border-radius: 4px;">
+            <input type="number" name="longitud" step="any" [(ngModel)]="form.longitud" placeholder="Longitud" aria-label="Longitud" style="padding: 8px; border-radius: 4px;">
+
+            <select name="estado" [(ngModel)]="form.estado_riesgo" aria-label="Estado de riesgo" style="padding: 8px; border-radius: 4px;">
+              <option value="Sin Riesgo">Sin Riesgo</option>
+              <option value="Precaucion">Precaución</option>
+              <option value="Peligro">Peligro Crítico</option>
+            </select>
+
+            <select name="empresa" [(ngModel)]="form.empresa_id" aria-label="Empresa dueña de la estructura" style="padding: 8px; border-radius: 4px;">
+              <option [ngValue]="null">Sin empresa</option>
+              @for (e of empresas(); track e.id) {
+                <option [ngValue]="e.id">{{ e.nombre }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Vista previa en el mapa: se actualiza sola apenas lat/long son números válidos -->
+          <app-mapa-ubicacion
+            [latitud]="form.latitud"
+            [longitud]="form.longitud"
+            [etiqueta]="form.nombre || 'Nueva estructura'"
+            style="display: block; margin-bottom: 14px;">
+          </app-mapa-ubicacion>
+
+          <div class="acciones-modal">
+            <button type="button" class="btn-cancelar" (click)="cerrarDialogo()">Cancelar</button>
+            <button type="submit" class="btn-guardar" [disabled]="!formularioValido || guardando()">
+              {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Guardar') }}
+            </button>
+          </div>
+        </form>
+      }
+    </dialog>
+  }
 </div>

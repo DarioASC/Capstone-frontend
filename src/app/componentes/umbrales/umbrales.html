@@ -7,36 +7,13 @@
     <p class="aviso error" role="alert">{{ error() }}</p>
   }
 
-  <form class="panel" (ngSubmit)="guardar()">
-    <h3>{{ editando ? 'Editar umbral' : 'Nuevo umbral' }}</h3>
-    <div class="campos">
-      <div class="campo">
-        <label for="u-tipo">Tipo de estructura</label>
-        <select id="u-tipo" name="tipo" [(ngModel)]="form.tipo_estructura_id" [disabled]="editando">
-          <option [ngValue]="null">Selecciona un tipo…</option>
-          @for (t of tiposDisponibles; track t.id) {
-            <option [ngValue]="t.id">{{ t.nombre }}</option>
-          }
-        </select>
-      </div>
-      <div class="campo">
-        <label for="u-viento">Viento máximo (km/h)</label>
-        <input id="u-viento" name="viento" type="number" min="1" [(ngModel)]="form.viento_max_kmh">
-      </div>
-      <div class="campo">
-        <label for="u-lluvia">Lluvia máxima acumulada (mm)</label>
-        <input id="u-lluvia" name="lluvia" type="number" min="1" [(ngModel)]="form.lluvia_max_mm">
-      </div>
-    </div>
-    <div class="acciones-form">
-      <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
-        {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear umbral') }}
-      </button>
-      @if (editando) {
-        <button type="button" class="btn secundario" (click)="limpiarFormulario()">Cancelar</button>
-      }
-    </div>
-  </form>
+  <div class="barra-acciones">
+    <button type="button" class="btn primario" (click)="nuevo()" [disabled]="cargando() || !hayTiposLibres"
+            [attr.title]="hayTiposLibres ? null : 'Todos los tipos de estructura ya tienen un umbral'">➕ Nuevo umbral</button>
+    @if (!cargando() && !hayTiposLibres) {
+      <small class="nota">Todos los tipos de estructura ya tienen su umbral; puedes editarlos en la tabla.</small>
+    }
+  </div>
 
   <div class="tabla-scroll">
     <table class="tabla-cards">
@@ -68,4 +45,41 @@
       </tbody>
     </table>
   </div>
+
+  <!-- VENTANA EMERGENTE: crear y editar -->
+  <dialog #dialogo class="modal" aria-labelledby="titulo-modal" (close)="alCerrarDialogo()">
+    @if (dialogoAbierto()) {
+      <form (ngSubmit)="guardar()">
+        <h3 id="titulo-modal">{{ editando ? 'Editar umbral' : 'Nuevo umbral' }}</h3>
+        @if (errorFormulario()) {
+          <p class="aviso-modal" role="alert">{{ errorFormulario() }}</p>
+        }
+    <div class="campos">
+      <div class="campo">
+        <label for="u-tipo">Tipo de estructura</label>
+        <select id="u-tipo" name="tipo" [(ngModel)]="form.tipo_estructura_id" [disabled]="editando">
+          <option [ngValue]="null">Selecciona un tipo…</option>
+          @for (t of tiposDisponibles; track t.id) {
+            <option [ngValue]="t.id">{{ t.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="u-viento">Viento máximo (km/h)</label>
+        <input id="u-viento" name="viento" type="number" min="1" [(ngModel)]="form.viento_max_kmh">
+      </div>
+      <div class="campo">
+        <label for="u-lluvia">Lluvia máxima acumulada (mm)</label>
+        <input id="u-lluvia" name="lluvia" type="number" min="1" [(ngModel)]="form.lluvia_max_mm">
+      </div>
+    </div>
+        <div class="acciones-modal">
+          <button type="button" class="btn secundario" (click)="cerrarDialogo()">Cancelar</button>
+          <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
+            {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear umbral') }}
+          </button>
+        </div>
+      </form>
+    }
+  </dialog>
 </section>

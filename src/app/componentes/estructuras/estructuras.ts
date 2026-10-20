@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EstructuraService, Estructura, TipoEstructura } from '../../servicios/estructura.service';
 import { EmpresaService, EmpresaResumen } from '../../servicios/empresa.service';
@@ -46,6 +46,14 @@ export class EstructurasComponent implements OnInit {
   guardando = signal(false);
   editandoId = signal<number | null>(null);
 
+  // Ventana emergente (<dialog> nativo) para crear y editar. Mientras está cerrada su
+  // contenido no existe (ni siquiera el mapa), y el navegador se encarga de Escape,
+  // del fondo oscuro y de mantener el foco dentro de la ventana.
+  @ViewChild('dialogo') dialogo?: ElementRef<HTMLDialogElement>;
+  dialogoAbierto = signal(false);
+  // Errores al guardar: se muestran DENTRO de la ventana (la de la página queda tapada).
+  errorFormulario = signal('');
+
   // Qué fila de la tabla tiene su mapa de ubicación desplegado (null = ninguna).
   filaMapaAbierta = signal<number | null>(null);
 
@@ -91,10 +99,35 @@ export class EstructurasComponent implements OnInit {
     });
   }
 
+  // --- Ventana de crear / editar ---
+  nuevo() {
+    this.mensaje.set('');
+    this.error.set('');
+    this.limpiarFormulario();
+    this.abrirDialogo();
+  }
+
+  private abrirDialogo() {
+    this.errorFormulario.set('');
+    this.dialogoAbierto.set(true);
+    this.dialogo?.nativeElement.showModal();
+  }
+
+  cerrarDialogo() {
+    this.dialogo?.nativeElement.close(); // dispara (close) -> alCerrarDialogo()
+  }
+
+  // Se ejecuta SIEMPRE que la ventana se cierra: botón Cancelar, tecla Escape o tras guardar.
+  alCerrarDialogo() {
+    this.dialogoAbierto.set(false);
+    this.limpiarFormulario();
+  }
+
   guardar() {
     if (!this.formularioValido || this.guardando()) return;
     this.mensaje.set('');
     this.error.set('');
+    this.errorFormulario.set('');
     this.guardando.set(true);
 
     const payload = {
@@ -114,13 +147,13 @@ export class EstructurasComponent implements OnInit {
     peticion.subscribe({
       next: (e) => {
         this.mensaje.set(id === null ? `Estructura "${e.nombre}" creada.` : `Estructura "${e.nombre}" actualizada.`);
-        this.limpiarFormulario();
         this.guardando.set(false);
+        this.cerrarDialogo();
         this.cargarEstructuras();
       },
       error: (err) => {
         this.guardando.set(false);
-        this.error.set(this.textoError(err, id === null ? 'No se pudo crear la estructura.' : 'No se pudo actualizar la estructura.'));
+        this.errorFormulario.set(this.textoError(err, id === null ? 'No se pudo crear la estructura.' : 'No se pudo actualizar la estructura.'));
       }
     });
   }
@@ -142,6 +175,7 @@ export class EstructurasComponent implements OnInit {
       this.empresas.update(l => [...l, { id: emp.id, nombre: `${emp.nombre} (desactivada)` }]);
     }
     this.editandoId.set(est.id ?? null);
+    this.abrirDialogo();
   }
 
   eliminar(est: Estructura) {
@@ -152,8 +186,6 @@ export class EstructurasComponent implements OnInit {
     this.estructuraService.eliminarEstructura(est.id).subscribe({
       next: () => {
         this.mensaje.set(`Estructura "${est.nombre}" dada de baja.`);
-        // Si justo se estaba editando la que se dio de baja, limpiamos el formulario.
-        if (this.editandoId() === est.id) this.limpiarFormulario();
         this.cargarEstructuras();
       },
       error: (err) => this.error.set(this.textoError(err, 'No se pudo dar de baja la estructura.'))

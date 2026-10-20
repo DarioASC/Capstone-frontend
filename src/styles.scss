@@ -3,6 +3,9 @@
 /* --- Accesibilidad global: indicador visual al navegar con TAB ---
    Antes esta regla solo vivía en login.scss (encapsulada al componente).
    Al estar aquí, en el stylesheet global, aplica a toda la app (menú, dashboard, CRUDs, etc). */
+
+@import 'leaflet/dist/leaflet.css';
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -50,10 +53,6 @@ main, .content, .main-content, app-root > div, router-outlet + * {
 /* =====================================================================
    SRIFE · Estilos globales para pantallas pequeñas (responsive)
    ===================================================================== */
-
-/* Estilos de Leaflet (mapas). Sin esto los mosaicos del mapa se salen de su caja
-   (la regla `img { max-width: 100% }` de más abajo los deforma). */
-@import 'leaflet/dist/leaflet.css';
 
 body { overflow-x: hidden; } /* nunca scroll lateral de toda la página */
 img, svg, video { max-width: 100%; height: auto; }

@@ -6,39 +6,9 @@
     <p class="aviso error" role="alert">{{ error() }}</p>
   }
 
-  <form class="panel" (ngSubmit)="guardar()">
-    <h3>{{ editando ? 'Editar empresa' : 'Nueva empresa' }}</h3>
-
-    <div class="campos">
-      <div class="campo">
-        <label for="e-nombre">Nombre</label>
-        <input id="e-nombre" name="nombre" type="text" maxlength="150" [(ngModel)]="form.nombre" required>
-      </div>
-      <div class="campo">
-        <label for="e-rut">RUT (opcional)</label>
-        <input id="e-rut" name="rut" type="text" maxlength="20" placeholder="12345678-9"
-               [(ngModel)]="form.rut" aria-describedby="e-rut-ayuda">
-        <small id="e-rut-ayuda">Sin puntos y con guion.</small>
-      </div>
-      <div class="campo">
-        <label for="e-direccion">Dirección</label>
-        <input id="e-direccion" name="direccion" type="text" maxlength="255" [(ngModel)]="form.direccion">
-      </div>
-      <div class="campo">
-        <label for="e-telefono">Teléfono de contacto</label>
-        <input id="e-telefono" name="telefono_contacto" type="text" maxlength="50" [(ngModel)]="form.telefono_contacto">
-      </div>
-    </div>
-
-    <div class="acciones-form">
-      <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
-        {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear empresa') }}
-      </button>
-      @if (editando) {
-        <button type="button" class="btn secundario" (click)="limpiarFormulario()">Cancelar</button>
-      }
-    </div>
-  </form>
+  <div class="barra-acciones">
+    <button type="button" class="btn primario" (click)="nuevo()">➕ Nueva empresa</button>
+  </div>
 
   <div class="tabla-scroll">
     <table class="tabla-cards">
@@ -87,4 +57,42 @@
       </tbody>
     </table>
   </div>
+
+  <!-- VENTANA EMERGENTE: crear y editar -->
+  <dialog #dialogo class="modal" aria-labelledby="titulo-modal" (close)="alCerrarDialogo()">
+    @if (dialogoAbierto()) {
+      <form (ngSubmit)="guardar()">
+        <h3 id="titulo-modal">{{ editando ? 'Editar empresa' : 'Nueva empresa' }}</h3>
+        @if (errorFormulario()) {
+          <p class="aviso-modal" role="alert">{{ errorFormulario() }}</p>
+        }
+    <div class="campos">
+      <div class="campo">
+        <label for="e-nombre">Nombre</label>
+        <input id="e-nombre" name="nombre" type="text" maxlength="150" [(ngModel)]="form.nombre" required>
+      </div>
+      <div class="campo">
+        <label for="e-rut">RUT (opcional)</label>
+        <input id="e-rut" name="rut" type="text" maxlength="20" placeholder="12345678-9"
+               [(ngModel)]="form.rut" aria-describedby="e-rut-ayuda">
+        <small id="e-rut-ayuda">Sin puntos y con guion.</small>
+      </div>
+      <div class="campo">
+        <label for="e-direccion">Dirección</label>
+        <input id="e-direccion" name="direccion" type="text" maxlength="255" [(ngModel)]="form.direccion">
+      </div>
+      <div class="campo">
+        <label for="e-telefono">Teléfono de contacto</label>
+        <input id="e-telefono" name="telefono_contacto" type="text" maxlength="50" [(ngModel)]="form.telefono_contacto">
+      </div>
+    </div>
+        <div class="acciones-modal">
+          <button type="button" class="btn secundario" (click)="cerrarDialogo()">Cancelar</button>
+          <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
+            {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear empresa') }}
+          </button>
+        </div>
+      </form>
+    }
+  </dialog>
 </section>

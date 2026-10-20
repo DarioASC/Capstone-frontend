@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UsuarioService, UsuarioAdmin, UsuarioCambios } from '../../servicios/usuario.service';
 import { EmpresaService, EmpresaResumen } from '../../servicios/empresa.service';
@@ -45,6 +45,14 @@ export class UsuariosComponent implements OnInit {
   mensaje = signal('');
   error = signal('');
   editandoId = signal<number | null>(null);
+
+  // Ventana emergente (<dialog> nativo) para crear y editar. Mientras está cerrada su
+  // contenido no existe, y el navegador se encarga de Escape, del fondo oscuro y de
+  // mantener el foco dentro de la ventana.
+  @ViewChild('dialogo') dialogo?: ElementRef<HTMLDialogElement>;
+  dialogoAbierto = signal(false);
+  // Errores al guardar: se muestran DENTRO de la ventana (la de la página queda tapada).
+  errorFormulario = signal('');
 
   form: FormUsuario = this.formVacio();
 
@@ -124,10 +132,36 @@ export class UsuariosComponent implements OnInit {
     }
   }
 
+
+  // --- Ventana de crear / editar ---
+  nuevo() {
+    this.mensaje.set('');
+    this.error.set('');
+    this.limpiarFormulario();
+    this.abrirDialogo();
+  }
+
+  private abrirDialogo() {
+    this.errorFormulario.set('');
+    this.dialogoAbierto.set(true);
+    this.dialogo?.nativeElement.showModal();
+  }
+
+  cerrarDialogo() {
+    this.dialogo?.nativeElement.close(); // dispara (close) -> alCerrarDialogo()
+  }
+
+  // Se ejecuta SIEMPRE que la ventana se cierra: botón Cancelar, tecla Escape o tras guardar.
+  alCerrarDialogo() {
+    this.dialogoAbierto.set(false);
+    this.limpiarFormulario();
+  }
+
   guardar() {
     if (!this.formularioValido || this.guardando()) return;
     this.mensaje.set('');
     this.error.set('');
+    this.errorFormulario.set('');
     this.guardando.set(true);
 
     const id = this.editandoId();
@@ -160,7 +194,7 @@ export class UsuariosComponent implements OnInit {
   }
 
   private terminar(msg: string) {
-    this.limpiarFormulario();
+    this.cerrarDialogo();
     this.guardando.set(false);
     this.mensaje.set(msg);
     this.cargar();
@@ -168,7 +202,7 @@ export class UsuariosComponent implements OnInit {
 
   private fallar(err: any, porDefecto: string) {
     this.guardando.set(false);
-    this.error.set(this.textoError(err, porDefecto));
+    this.errorFormulario.set(this.textoError(err, porDefecto));
   }
 
   editar(u: UsuarioAdmin) {
@@ -182,6 +216,7 @@ export class UsuariosComponent implements OnInit {
     }
     this.form = { nombre: u.nombre, email: u.email, password: '', tipo_usuario: u.tipo_usuario, rol: u.rol ?? '', empresa_id: emp?.id ?? null };
     this.editandoId.set(u.id);
+    this.abrirDialogo();
   }
 
   limpiarFormulario() {

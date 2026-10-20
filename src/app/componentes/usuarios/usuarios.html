@@ -8,70 +8,9 @@
   }
 
   <!-- FORMULARIO (crear / editar) -->
-  <form class="panel" (ngSubmit)="guardar()">
-    <h3>{{ editando ? 'Editar usuario' : 'Nuevo usuario corporativo' }}</h3>
-
-    <div class="campos">
-      <div class="campo">
-        <label for="u-nombre">Nombre completo</label>
-        <input id="u-nombre" name="nombre" type="text" [(ngModel)]="form.nombre" required>
-      </div>
-
-      <div class="campo">
-        <label for="u-email">Correo electrónico</label>
-        <input id="u-email" name="email" type="email" [(ngModel)]="form.email" [disabled]="editando" required>
-      </div>
-
-      <div class="campo">
-        <label for="u-password">{{ editando ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</label>
-        <input id="u-password" name="password" type="password" [(ngModel)]="form.password"
-               autocomplete="new-password" aria-describedby="u-password-ayuda">
-        <small id="u-password-ayuda">Mínimo 8 caracteres.</small>
-      </div>
-
-      <div class="campo">
-        <label for="u-tipo">Tipo de cuenta</label>
-        <select id="u-tipo" name="tipo_usuario" [(ngModel)]="form.tipo_usuario" (ngModelChange)="alCambiarTipo()">
-          <option value="INTERNO">Interno (equipo propio)</option>
-          <option value="EXTERNO_INVITADO">Invitado externo (auditor / contratista)</option>
-          @if (editando) {
-            <option value="EXTERNO_CLIENTE">Cliente externo (sin rol)</option>
-          }
-        </select>
-      </div>
-
-      <div class="campo">
-        <label for="u-rol">Rol</label>
-        <select id="u-rol" name="rol" [(ngModel)]="form.rol" [disabled]="esCliente" [required]="!esCliente">
-          @if (esCliente) {
-            <option value="">Sin rol (cliente externo)</option>
-          }
-          @for (r of rolesDisponibles; track r) {
-            <option [value]="r">{{ r }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="campo">
-        <label for="u-empresa">Empresa</label>
-        <select id="u-empresa" name="empresa_id" [(ngModel)]="form.empresa_id">
-          <option [ngValue]="null">Sin empresa</option>
-          @for (e of empresas(); track e.id) {
-            <option [ngValue]="e.id">{{ e.nombre }}</option>
-          }
-        </select>
-      </div>
-    </div>
-
-    <div class="acciones-form">
-      <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
-        {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear usuario') }}
-      </button>
-      @if (editando) {
-        <button type="button" class="btn secundario" (click)="limpiarFormulario()">Cancelar</button>
-      }
-    </div>
-  </form>
+  <div class="barra-acciones">
+    <button type="button" class="btn primario" (click)="nuevo()">➕ Nuevo usuario</button>
+  </div>
 
   <!-- TABLA -->
   <div class="tabla-scroll">
@@ -127,4 +66,73 @@
       </tbody>
     </table>
   </div>
+
+  <!-- VENTANA EMERGENTE: crear y editar -->
+  <dialog #dialogo class="modal" aria-labelledby="titulo-modal" (close)="alCerrarDialogo()">
+    @if (dialogoAbierto()) {
+      <form (ngSubmit)="guardar()">
+        <h3 id="titulo-modal">{{ editando ? 'Editar usuario' : 'Nuevo usuario corporativo' }}</h3>
+        @if (errorFormulario()) {
+          <p class="aviso-modal" role="alert">{{ errorFormulario() }}</p>
+        }
+    <div class="campos">
+      <div class="campo">
+        <label for="u-nombre">Nombre completo</label>
+        <input id="u-nombre" name="nombre" type="text" [(ngModel)]="form.nombre" required>
+      </div>
+
+      <div class="campo">
+        <label for="u-email">Correo electrónico</label>
+        <input id="u-email" name="email" type="email" [(ngModel)]="form.email" [disabled]="editando" required>
+      </div>
+
+      <div class="campo">
+        <label for="u-password">{{ editando ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</label>
+        <input id="u-password" name="password" type="password" [(ngModel)]="form.password"
+               autocomplete="new-password" aria-describedby="u-password-ayuda">
+        <small id="u-password-ayuda">Mínimo 8 caracteres.</small>
+      </div>
+
+      <div class="campo">
+        <label for="u-tipo">Tipo de cuenta</label>
+        <select id="u-tipo" name="tipo_usuario" [(ngModel)]="form.tipo_usuario" (ngModelChange)="alCambiarTipo()">
+          <option value="INTERNO">Interno (equipo propio)</option>
+          <option value="EXTERNO_INVITADO">Invitado externo (auditor / contratista)</option>
+          @if (editando) {
+            <option value="EXTERNO_CLIENTE">Cliente externo (sin rol)</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="u-rol">Rol</label>
+        <select id="u-rol" name="rol" [(ngModel)]="form.rol" [disabled]="esCliente" [required]="!esCliente">
+          @if (esCliente) {
+            <option value="">Sin rol (cliente externo)</option>
+          }
+          @for (r of rolesDisponibles; track r) {
+            <option [value]="r">{{ r }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="u-empresa">Empresa</label>
+        <select id="u-empresa" name="empresa_id" [(ngModel)]="form.empresa_id">
+          <option [ngValue]="null">Sin empresa</option>
+          @for (e of empresas(); track e.id) {
+            <option [ngValue]="e.id">{{ e.nombre }}</option>
+          }
+        </select>
+      </div>
+    </div>
+        <div class="acciones-modal">
+          <button type="button" class="btn secundario" (click)="cerrarDialogo()">Cancelar</button>
+          <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
+            {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear usuario') }}
+          </button>
+        </div>
+      </form>
+    }
+  </dialog>
 </section>
