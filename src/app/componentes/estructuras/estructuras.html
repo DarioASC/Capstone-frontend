@@ -50,7 +50,7 @@
             <td data-label="Empresa" style="padding: 10px;">{{ est.empresa?.nombre ?? 'Sin empresa' }}</td>
             <td data-label="Coordenadas" style="padding: 10px;">{{ est.latitud }}, {{ est.longitud }}</td>
             <td data-label="Estado de Riesgo" style="padding: 10px;">
-              <span style="background-color: #17a2b8; padding: 5px; border-radius: 5px;">{{ est.estado_riesgo }}</span>
+              <span class="badge-estado" [attr.data-estado]="claseEstado(est.estado_riesgo)">{{ est.estado_riesgo }}</span>
             </td>
             <td data-label="Acciones" style="padding: 10px; white-space: nowrap;">
               @if (esAdmin) {
@@ -116,10 +116,11 @@
             <input type="number" name="latitud" step="any" [(ngModel)]="form.latitud" placeholder="Latitud" aria-label="Latitud" style="padding: 8px; border-radius: 4px;">
             <input type="number" name="longitud" step="any" [(ngModel)]="form.longitud" placeholder="Longitud" aria-label="Longitud" style="padding: 8px; border-radius: 4px;">
 
-            <select name="estado" [(ngModel)]="form.estado_riesgo" aria-label="Estado de riesgo" style="padding: 8px; border-radius: 4px;">
-              <option value="Sin Riesgo">Sin Riesgo</option>
-              <option value="Precaucion">Precaución</option>
-              <option value="Peligro">Peligro Crítico</option>
+            <select name="estado" class="sel-estado" [attr.data-estado]="claseEstado(form.estado_riesgo)"
+                    [(ngModel)]="form.estado_riesgo" aria-label="Estado de riesgo" style="padding: 8px; border-radius: 4px;">
+              <option value="Sin Riesgo">🟢 Sin Riesgo</option>
+              <option value="Precaucion">🟡 Precaución</option>
+              <option value="Peligro">🔴 Peligro Crítico</option>
             </select>
 
             <select name="empresa" [(ngModel)]="form.empresa_id" aria-label="Empresa dueña de la estructura" style="padding: 8px; border-radius: 4px;">

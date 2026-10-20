@@ -41,3 +41,6 @@ td.vacio { text-align: center; padding: 15px; }
 
 // Solo para lectores de pantalla (oculto visualmente)
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Botón "Confirmar tal cual": antes no tenía color y quedaba blanco sobre blanco. */
+.btn.confirmar { background: #0d9488; }

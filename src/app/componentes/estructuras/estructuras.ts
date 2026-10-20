@@ -76,6 +76,17 @@ export class EstructurasComponent implements OnInit {
     return Array.isArray(m) ? m.join(' ') : (m || porDefecto);
   }
 
+  // Color del estado de riesgo (se aplica con data-estado en el select y en la tabla).
+  claseEstado(estado: string): string {
+    switch (estado) {
+      case 'Sin Riesgo': return 'sin';
+      case 'Precaucion': return 'precaucion';
+      case 'Peligro': return 'peligro';
+      case 'En Riesgo': return 'enriesgo';   // lo pone solo la vigilancia climática
+      default: return 'sin';
+    }
+  }
+
   get editando(): boolean {
     return this.editandoId() !== null;
   }

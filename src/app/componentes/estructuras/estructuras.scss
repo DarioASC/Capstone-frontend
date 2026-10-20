@@ -41,3 +41,21 @@ dialog.modal {
   }
   .acciones-modal { flex-direction: column-reverse; button { min-height: 46px; } }
 }
+
+
+/* ---------- Colores del estado de riesgo ---------- */
+/* Verde = sin riesgo · amarillo = precaución · rojo = peligro · naranja = "En Riesgo" (automático) */
+.sel-estado, .sel-estado option { font-weight: 600; }
+.sel-estado[data-estado="sin"],        .sel-estado option[value="Sin Riesgo"]  { background: #16a34a; color: #fff; }
+.sel-estado[data-estado="precaucion"], .sel-estado option[value="Precaucion"]  { background: #eab308; color: #111; }
+.sel-estado[data-estado="peligro"],    .sel-estado option[value="Peligro"]     { background: #dc2626; color: #fff; }
+.sel-estado[data-estado="enriesgo"]    { background: #ea580c; color: #fff; }
+
+.badge-estado {
+  display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+  background: #6b7280; color: #fff; white-space: nowrap;
+}
+.badge-estado[data-estado="sin"]        { background: #16a34a; color: #fff; }
+.badge-estado[data-estado="precaucion"] { background: #eab308; color: #111; }
+.badge-estado[data-estado="peligro"]    { background: #dc2626; color: #fff; }
+.badge-estado[data-estado="enriesgo"]   { background: #ea580c; color: #fff; }
