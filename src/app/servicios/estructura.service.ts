@@ -35,6 +35,14 @@ export interface SugerenciaUmbral {
   modelo: string;
 }
 
+export interface ClimaActual {
+  viento_kmh: number;
+  altura_viento_m: number;
+  rafaga_kmh: number | null;
+  lluvia_mm: number;
+  elevacion_m: number | null;
+}
+
 export const MATERIALES = ['Hormigón armado', 'Acero', 'Madera', 'Albañilería', 'Mixto', 'Otro'];
 export const ESTADOS_CONSERVACION = ['Bueno', 'Regular', 'Malo'];
 
@@ -115,5 +123,10 @@ export class EstructuraService {
 
   sugerirUmbral(id: number) {
     return this.http.post<SugerenciaUmbral>(`${this.apiUrl}/${id}/umbral/sugerir`, {});
+  }
+
+  // Clima actual en la ubicación (y a la altura) de la estructura.
+  climaActual(id: number) {
+    return this.http.get<ClimaActual>(`${this.apiUrl}/${id}/umbral/clima`);
   }
 }

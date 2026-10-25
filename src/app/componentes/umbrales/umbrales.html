@@ -76,6 +76,22 @@
               </ul>
             </div>
 
+            <div class="clima-actual" aria-live="polite">
+              <strong>Clima ahora en este lugar</strong>
+              @if (cargandoClima()) {
+                <small>Consultando…</small>
+              } @else if (clima(); as c) {
+                <ul>
+                  <li>Viento a {{ c.altura_viento_m }} m de altura: {{ c.viento_kmh }} km/h</li>
+                  @if (c.rafaga_kmh !== null) { <li>Ráfagas: {{ c.rafaga_kmh }} km/h</li> }
+                  <li>Lluvia: {{ c.lluvia_mm }} mm</li>
+                  @if (c.elevacion_m !== null) { <li>Elevación del terreno: {{ c.elevacion_m }} m</li> }
+                </ul>
+              } @else if (climaError()) {
+                <small>{{ climaError() }}</small>
+              }
+            </div>
+
             <div class="campo campo-ancho">
               <button type="button" class="btn secundario ia" (click)="sugerirConIA()" [disabled]="sugiriendo() || fichaVacia"
                       [attr.title]="fichaVacia ? 'Completa antes la ficha técnica de la estructura (pantalla Estructuras → Ficha)' : null">

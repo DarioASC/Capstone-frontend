@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { EstructuraService, Estructura, SugerenciaUmbral } from '../../servicios/estructura.service';
+import { EstructuraService, Estructura, SugerenciaUmbral, ClimaActual } from '../../servicios/estructura.service';
 
 @Component({
   selector: 'app-umbrales',
@@ -27,6 +27,9 @@ export class UmbralesComponent implements OnInit {
   sugiriendo = signal(false);
   sugerencia = signal<SugerenciaUmbral | null>(null);
   errorEst = signal('');
+  clima = signal<ClimaActual | null>(null);
+  climaError = signal('');
+  cargandoClima = signal(false);
 
   ngOnInit() {
     this.cargarEstructuras();
@@ -76,6 +79,7 @@ export class UmbralesComponent implements OnInit {
     this.formEst = { viento: e?.umbral_viento_kmh ?? null, lluvia: e?.umbral_lluvia_mm ?? null };
     this.sugerencia.set(null);
     this.errorEst.set('');
+    this.cargarClima();
   }
 
   private abrirDialogoEst() {
@@ -90,6 +94,19 @@ export class UmbralesComponent implements OnInit {
   alCerrarDialogoEst() {
     this.dialogoEstAbierto.set(false);
     this.prepararEst(null);
+  }
+
+  // Clima real del lugar: ayuda a decidir qué umbral tiene sentido para esa ubicación.
+  cargarClima() {
+    this.clima.set(null);
+    this.climaError.set('');
+    const id = this.estructuraId;
+    if (id === null) return;
+    this.cargandoClima.set(true);
+    this.estructuraService.climaActual(id).subscribe({
+      next: (c) => { if (id === this.estructuraId) { this.clima.set(c); } this.cargandoClima.set(false); },
+      error: () => { if (id === this.estructuraId) { this.climaError.set('No se pudo consultar el clima ahora.'); } this.cargandoClima.set(false); }
+    });
   }
 
   alCambiarEstructura() {
