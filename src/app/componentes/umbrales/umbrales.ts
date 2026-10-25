@@ -1,13 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { UmbralService, Umbral } from '../../servicios/umbral.service';
-import { EstructuraService, TipoEstructura } from '../../servicios/estructura.service';
-
-interface FormUmbral {
-  tipo_estructura_id: number | null;
-  viento_max_kmh: number | null;
-  lluvia_max_mm: number | null;
-}
+import { EstructuraService, Estructura, SugerenciaUmbral } from '../../servicios/estructura.service';
 
 @Component({
   selector: 'app-umbrales',
@@ -17,37 +10,26 @@ interface FormUmbral {
   styleUrl: './umbrales.scss'
 })
 export class UmbralesComponent implements OnInit {
-  private umbralService = inject(UmbralService);
   private estructuraService = inject(EstructuraService);
 
-  umbrales = signal<Umbral[]>([]);
-  tipos = signal<TipoEstructura[]>([]);
+  estructuras = signal<Estructura[]>([]);
   cargando = signal(true);
   guardando = signal(false);
   mensaje = signal('');
   error = signal('');
-  editandoId = signal<number | null>(null);
 
-  // Ventana emergente (<dialog> nativo) para crear y editar. Mientras está cerrada su
-  // contenido no existe, y el navegador se encarga de Escape, del fondo oscuro y de
-  // mantener el foco dentro de la ventana.
-  @ViewChild('dialogo') dialogo?: ElementRef<HTMLDialogElement>;
-  dialogoAbierto = signal(false);
-  // Errores al guardar: se muestran DENTRO de la ventana (la de la página queda tapada).
-  errorFormulario = signal('');
-
-  form: FormUmbral = this.formVacio();
+  // Ventana emergente (<dialog> nativo) para definir/editar el umbral de una estructura.
+  @ViewChild('dialogoEst') dialogoEst?: ElementRef<HTMLDialogElement>;
+  dialogoEstAbierto = signal(false);
+  estructuraId: number | null = null;
+  editandoEstructura = signal(false);
+  formEst = { viento: null as number | null, lluvia: null as number | null };
+  sugiriendo = signal(false);
+  sugerencia = signal<SugerenciaUmbral | null>(null);
+  errorEst = signal('');
 
   ngOnInit() {
-    this.estructuraService.obtenerTipos().subscribe({
-      next: (datos) => this.tipos.set(datos),
-      error: () => this.error.set('No se pudieron cargar los tipos de estructura.')
-    });
-    this.cargar();
-  }
-
-  private formVacio(): FormUmbral {
-    return { tipo_estructura_id: null, viento_max_kmh: null, lluvia_max_mm: null };
+    this.cargarEstructuras();
   }
 
   private textoError(err: any, porDefecto: string): string {
@@ -55,111 +37,113 @@ export class UmbralesComponent implements OnInit {
     return Array.isArray(m) ? m.join(' ') : (typeof m === 'string' ? m : porDefecto);
   }
 
-  // Un tipo de estructura solo puede tener un umbral (regla del backend): se ofrecen
-  // en el select únicamente los tipos que aún no tienen uno, salvo el que se está editando.
-  get tiposDisponibles(): TipoEstructura[] {
-    const usados = new Set(this.umbrales().filter(u => u.id !== this.editandoId()).map(u => u.tipo_estructura.id));
-    return this.tipos().filter(t => !usados.has(t.id) || t.id === this.form.tipo_estructura_id);
-  }
-
-  // Si todos los tipos ya tienen su umbral, no hay nada nuevo que crear (solo editar).
-  get hayTiposLibres(): boolean {
-    const usados = new Set(this.umbrales().map(u => u.tipo_estructura.id));
-    return this.tipos().some(t => !usados.has(t.id));
-  }
-
-  get editando(): boolean {
-    return this.editandoId() !== null;
-  }
-
-  get formularioValido(): boolean {
-    const f = this.form;
-    return f.tipo_estructura_id !== null && f.viento_max_kmh !== null && f.viento_max_kmh > 0
-      && f.lluvia_max_mm !== null && f.lluvia_max_mm > 0;
-  }
-
-  cargar() {
-    this.cargando.set(true);
-    this.umbralService.listar().subscribe({
-      next: (datos) => { this.umbrales.set(datos); this.cargando.set(false); },
-      error: (err) => { this.error.set(this.textoError(err, 'No se pudieron cargar los umbrales.')); this.cargando.set(false); }
+  cargarEstructuras() {
+    this.estructuraService.obtenerEstructuras().subscribe({
+      next: (datos) => { this.estructuras.set(datos); this.cargando.set(false); },
+      error: () => { this.error.set('No se pudieron cargar las estructuras.'); this.cargando.set(false); }
     });
   }
 
+  tienePropio(e: Estructura): boolean {
+    return e.umbral_viento_kmh != null && e.umbral_lluvia_mm != null;
+  }
 
-  // --- Ventana de crear / editar ---
-  nuevo() {
+
+  get estructuraElegida(): Estructura | undefined {
+    return this.estructuras().find(e => e.id === this.estructuraId);
+  }
+
+  get fichaVacia(): boolean {
+    const e = this.estructuraElegida;
+    return !e || [e.material, e.altura_m, e.anio_construccion, e.estado_conservacion, e.viento_diseno_kmh, e.descripcion_tecnica]
+      .every(v => v === null || v === undefined || v === '');
+  }
+
+  get formEstValido(): boolean {
+    return this.estructuraId !== null && !!this.formEst.viento && this.formEst.viento > 0 && !!this.formEst.lluvia && this.formEst.lluvia > 0;
+  }
+
+  editarEst(e: Estructura) {
     this.mensaje.set('');
     this.error.set('');
-    this.limpiarFormulario();
-    this.abrirDialogo();
+    this.prepararEst(e);
+    this.abrirDialogoEst();
   }
 
-  private abrirDialogo() {
-    this.errorFormulario.set('');
-    this.dialogoAbierto.set(true);
-    this.dialogo?.nativeElement.showModal();
+  private prepararEst(e: Estructura | null) {
+    this.estructuraId = e?.id ?? null;
+    this.editandoEstructura.set(e !== null);
+    this.formEst = { viento: e?.umbral_viento_kmh ?? null, lluvia: e?.umbral_lluvia_mm ?? null };
+    this.sugerencia.set(null);
+    this.errorEst.set('');
   }
 
-  cerrarDialogo() {
-    this.dialogo?.nativeElement.close(); // dispara (close) -> alCerrarDialogo()
+  private abrirDialogoEst() {
+    this.dialogoEstAbierto.set(true);
+    this.dialogoEst?.nativeElement.showModal();
   }
 
-  // Se ejecuta SIEMPRE que la ventana se cierra: botón Cancelar, tecla Escape o tras guardar.
-  alCerrarDialogo() {
-    this.dialogoAbierto.set(false);
-    this.limpiarFormulario();
+  cerrarDialogoEst() {
+    this.dialogoEst?.nativeElement.close();
   }
 
-  guardar() {
-    if (!this.formularioValido || this.guardando()) return;
-    this.mensaje.set('');
-    this.error.set('');
-    this.errorFormulario.set('');
-    this.guardando.set(true);
+  alCerrarDialogoEst() {
+    this.dialogoEstAbierto.set(false);
+    this.prepararEst(null);
+  }
 
-    const payload = {
-      tipo_estructura_id: this.form.tipo_estructura_id as number,
-      viento_max_kmh: this.form.viento_max_kmh as number,
-      lluvia_max_mm: this.form.lluvia_max_mm as number
-    };
-    const id = this.editandoId();
-    const peticion = id === null ? this.umbralService.crear(payload) : this.umbralService.actualizar(id, payload);
+  alCambiarEstructura() {
+    // Al cambiar de estructura, una sugerencia anterior ya no corresponde.
+    this.sugerencia.set(null);
+    this.errorEst.set('');
+  }
 
-    peticion.subscribe({
-      next: (u) => {
-        this.guardando.set(false);
-        this.cerrarDialogo();
-        this.mensaje.set(`Umbral de "${u.tipo_estructura.nombre}" ${id === null ? 'creado' : 'actualizado'} correctamente.`);
-        this.cargar();
+  sugerirConIA() {
+    if (this.estructuraId === null || this.sugiriendo()) return;
+    this.errorEst.set('');
+    this.sugerencia.set(null);
+    this.sugiriendo.set(true);
+    const id = this.estructuraId;
+    this.estructuraService.sugerirUmbral(id).subscribe({
+      next: (s) => {
+        this.sugiriendo.set(false);
+        if (id !== this.estructuraId) return; // cambió de estructura mientras esperaba
+        this.sugerencia.set(s);
+        this.formEst = { viento: s.viento_max_kmh, lluvia: s.lluvia_max_mm };
       },
       error: (err) => {
-        this.guardando.set(false);
-        this.errorFormulario.set(this.textoError(err, 'No se pudo guardar el umbral.'));
+        this.sugiriendo.set(false);
+        this.errorEst.set(this.textoError(err, 'No se pudo obtener la sugerencia.'));
       }
     });
   }
 
-  editar(u: Umbral) {
-    this.mensaje.set('');
-    this.error.set('');
-    this.form = { tipo_estructura_id: u.tipo_estructura.id, viento_max_kmh: u.viento_max_kmh, lluvia_max_mm: u.lluvia_max_mm };
-    this.editandoId.set(u.id);
-    this.abrirDialogo();
+  guardarEst() {
+    if (!this.formEstValido || this.guardando()) return;
+    this.guardando.set(true);
+    this.errorEst.set('');
+    const e = this.estructuraElegida;
+    this.estructuraService.fijarUmbral(this.estructuraId as number, this.formEst.viento as number, this.formEst.lluvia as number).subscribe({
+      next: () => {
+        this.guardando.set(false);
+        this.cerrarDialogoEst();
+        this.mensaje.set(`Umbral de "${e?.nombre}" guardado.`);
+        this.cargarEstructuras();
+      },
+      error: (err) => {
+        this.guardando.set(false);
+        this.errorEst.set(this.textoError(err, 'No se pudo guardar el umbral.'));
+      }
+    });
   }
 
-  limpiarFormulario() {
-    this.form = this.formVacio();
-    this.editandoId.set(null);
-  }
-
-  eliminar(u: Umbral) {
-    if (!confirm(`¿Eliminar el umbral de "${u.tipo_estructura.nombre}"? Esas estructuras dejarán de vigilarse climáticamente hasta que configures uno nuevo.`)) return;
+  quitarEst(e: Estructura) {
+    if (!confirm(`¿Quitar el umbral de "${e.nombre}"? La estructura dejará de vigilarse climáticamente hasta que le definas uno nuevo.`)) return;
     this.mensaje.set('');
     this.error.set('');
-    this.umbralService.eliminar(u.id).subscribe({
-      next: () => { this.mensaje.set(`Umbral de "${u.tipo_estructura.nombre}" eliminado.`); this.cargar(); },
-      error: (err) => this.error.set(this.textoError(err, 'No se pudo eliminar el umbral.'))
+    this.estructuraService.quitarUmbral(e.id as number).subscribe({
+      next: () => { this.mensaje.set(`Se quitó el umbral de "${e.nombre}"; ya no se vigila.`); this.cargarEstructuras(); },
+      error: (err) => this.error.set(this.textoError(err, 'No se pudo quitar el umbral.'))
     });
   }
 }

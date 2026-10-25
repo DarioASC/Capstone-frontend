@@ -1,82 +1,113 @@
 <section class="umbrales">
   <h2>Umbrales Climáticos de Riesgo</h2>
-  <p class="descripcion">Define, por tipo de estructura, a partir de qué viento o lluvia se genera una alerta automática (RF09).</p>
+  <p class="descripcion">Define, para cada estructura, a partir de qué viento o lluvia se genera una alerta automática (RF09). Una estructura sin umbral no se vigila. Puedes pedir una sugerencia a la IA según su ficha técnica.</p>
 
   <p class="aviso ok" role="status">{{ mensaje() }}</p>
   @if (error()) {
     <p class="aviso error" role="alert">{{ error() }}</p>
   }
 
-  <div class="barra-acciones">
-    <button type="button" class="btn primario" (click)="nuevo()" [disabled]="cargando() || !hayTiposLibres"
-            [attr.title]="hayTiposLibres ? null : 'Todos los tipos de estructura ya tienen un umbral'">➕ Nuevo umbral</button>
-    @if (!cargando() && !hayTiposLibres) {
-      <small class="nota">Todos los tipos de estructura ya tienen su umbral; puedes editarlos en la tabla.</small>
-    }
-  </div>
-
   <div class="tabla-scroll">
     <table class="tabla-cards">
-      <caption class="solo-lectores">Umbrales configurados por tipo de estructura</caption>
+      <caption class="solo-lectores">Umbral de cada estructura</caption>
       <thead>
         <tr>
-          <th scope="col">Tipo de estructura</th>
+          <th scope="col">Estructura</th>
+          <th scope="col">Tipo</th>
           <th scope="col">Viento máx. (km/h)</th>
           <th scope="col">Lluvia máx. (mm)</th>
           <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (u of umbrales(); track u.id) {
+        @for (e of estructuras(); track e.id) {
           <tr>
-            <td data-label="Tipo de estructura">{{ u.tipo_estructura.nombre }}</td>
-            <td data-label="Viento máx. (km/h)">{{ u.viento_max_kmh }}</td>
-            <td data-label="Lluvia máx. (mm)">{{ u.lluvia_max_mm }}</td>
-            <td data-label="Acciones">
-              <button type="button" class="btn mini editar" (click)="editar(u)" [attr.aria-label]="'Editar umbral de ' + u.tipo_estructura.nombre">Editar</button>
-              <button type="button" class="btn mini peligro" (click)="eliminar(u)" [attr.aria-label]="'Eliminar umbral de ' + u.tipo_estructura.nombre">Eliminar</button>
-            </td>
+            <td data-label="Estructura">{{ e.nombre }}</td>
+            <td data-label="Tipo">{{ e.tipo_estructura?.nombre ?? '—' }}</td>
+            @if (tienePropio(e)) {
+              <td data-label="Viento máx. (km/h)">{{ e.umbral_viento_kmh }}</td>
+              <td data-label="Lluvia máx. (mm)">{{ e.umbral_lluvia_mm }}</td>
+              <td data-label="Acciones">
+                <button type="button" class="btn mini editar" (click)="editarEst(e)" [attr.aria-label]="'Editar umbral de ' + e.nombre">Editar</button>
+                <button type="button" class="btn mini peligro" (click)="quitarEst(e)" [attr.aria-label]="'Quitar umbral de ' + e.nombre">Quitar</button>
+              </td>
+            } @else {
+              <td data-label="Viento máx. (km/h)" class="vacio">Sin umbral</td>
+              <td data-label="Lluvia máx. (mm)" class="vacio">Sin umbral</td>
+              <td data-label="Acciones">
+                <button type="button" class="btn mini editar" (click)="editarEst(e)" [attr.aria-label]="'Definir umbral de ' + e.nombre">Definir umbral</button>
+              </td>
+            }
           </tr>
         } @empty {
-          <tr>
-            <td colspan="4" class="vacio">{{ cargando() ? 'Cargando umbrales…' : 'Aún no hay umbrales configurados.' }}</td>
-          </tr>
+          <tr><td colspan="5" class="vacio">{{ cargando() ? 'Cargando estructuras…' : 'Aún no hay estructuras registradas.' }}</td></tr>
         }
       </tbody>
     </table>
   </div>
 
-  <!-- VENTANA EMERGENTE: crear y editar -->
-  <dialog #dialogo class="modal" aria-labelledby="titulo-modal" (close)="alCerrarDialogo()">
-    @if (dialogoAbierto()) {
-      <form (ngSubmit)="guardar()">
-        <h3 id="titulo-modal">{{ editando ? 'Editar umbral' : 'Nuevo umbral' }}</h3>
-        @if (errorFormulario()) {
-          <p class="aviso-modal" role="alert">{{ errorFormulario() }}</p>
+  <dialog #dialogoEst class="modal" aria-labelledby="titulo-modal-est" (close)="alCerrarDialogoEst()">
+    @if (dialogoEstAbierto()) {
+      <form (ngSubmit)="guardarEst()">
+        <h3 id="titulo-modal-est">Umbral de la estructura</h3>
+        @if (errorEst()) {
+          <p class="aviso-modal" role="alert">{{ errorEst() }}</p>
         }
-    <div class="campos">
-      <div class="campo">
-        <label for="u-tipo">Tipo de estructura</label>
-        <select id="u-tipo" name="tipo" [(ngModel)]="form.tipo_estructura_id" [disabled]="editando">
-          <option [ngValue]="null">Selecciona un tipo…</option>
-          @for (t of tiposDisponibles; track t.id) {
-            <option [ngValue]="t.id">{{ t.nombre }}</option>
+        <div class="campos">
+          <div class="campo">
+            <label for="ue-estructura">Estructura</label>
+            <select id="ue-estructura" name="estructura" [(ngModel)]="estructuraId" (ngModelChange)="alCambiarEstructura()" [disabled]="editandoEstructura()">
+              <option [ngValue]="null">Selecciona una estructura…</option>
+              @for (e of estructuras(); track e.id) {
+                <option [ngValue]="e.id">{{ e.nombre }}{{ e.tipo_estructura ? ' (' + e.tipo_estructura.nombre + ')' : '' }}</option>
+              }
+            </select>
+          </div>
+
+          @if (estructuraElegida; as e) {
+            <div class="ficha-resumen">
+              <strong>Ficha técnica</strong>
+              <ul>
+                <li>Material: {{ e.material ?? 'no informado' }}</li>
+                <li>Altura: {{ e.altura_m != null ? e.altura_m + ' m' : 'no informada' }}</li>
+                <li>Año de construcción: {{ e.anio_construccion ?? 'no informado' }}</li>
+                <li>Conservación: {{ e.estado_conservacion ?? 'no informada' }}</li>
+                <li>Viento de diseño: {{ e.viento_diseno_kmh != null ? e.viento_diseno_kmh + ' km/h' : 'no informado' }}</li>
+              </ul>
+            </div>
+
+            <div class="campo campo-ancho">
+              <button type="button" class="btn secundario ia" (click)="sugerirConIA()" [disabled]="sugiriendo() || fichaVacia"
+                      [attr.title]="fichaVacia ? 'Completa antes la ficha técnica de la estructura (pantalla Estructuras → Ficha)' : null">
+                {{ sugiriendo() ? 'Consultando a la IA…' : '✨ Sugerir con IA' }}
+              </button>
+              @if (fichaVacia) {
+                <small class="nota">Para sugerir con IA, primero completa la ficha técnica de esta estructura.</small>
+              }
+            </div>
+
+            @if (sugerencia(); as s) {
+              <div class="sugerencia" role="status">
+                <strong>Sugerencia de la IA</strong>
+                <p>{{ s.justificacion }}</p>
+                <small>Es una estimación orientativa: no reemplaza la evaluación de un ingeniero. Revisa y corrige los valores antes de guardar.</small>
+              </div>
+            }
           }
-        </select>
-      </div>
-      <div class="campo">
-        <label for="u-viento">Viento máximo (km/h)</label>
-        <input id="u-viento" name="viento" type="number" min="1" [(ngModel)]="form.viento_max_kmh">
-      </div>
-      <div class="campo">
-        <label for="u-lluvia">Lluvia máxima acumulada (mm)</label>
-        <input id="u-lluvia" name="lluvia" type="number" min="1" [(ngModel)]="form.lluvia_max_mm">
-      </div>
-    </div>
+
+          <div class="campo">
+            <label for="ue-viento">Viento máximo (km/h)</label>
+            <input id="ue-viento" name="viento" type="number" min="1" [(ngModel)]="formEst.viento">
+          </div>
+          <div class="campo">
+            <label for="ue-lluvia">Lluvia máxima acumulada (mm)</label>
+            <input id="ue-lluvia" name="lluvia" type="number" min="1" [(ngModel)]="formEst.lluvia">
+          </div>
+        </div>
         <div class="acciones-modal">
-          <button type="button" class="btn secundario" (click)="cerrarDialogo()">Cancelar</button>
-          <button type="submit" class="btn primario" [disabled]="!formularioValido || guardando()">
-            {{ guardando() ? 'Guardando…' : (editando ? 'Actualizar' : 'Crear umbral') }}
+          <button type="button" class="btn secundario" (click)="cerrarDialogoEst()">Cancelar</button>
+          <button type="submit" class="btn primario" [disabled]="!formEstValido || guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar umbral' }}
           </button>
         </div>
       </form>

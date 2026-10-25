@@ -68,3 +68,22 @@ dialog.modal {
 }
 
 .nota { color: #94a3b8; margin-left: 10px; }
+
+
+.ficha-resumen, .sugerencia, .campo-ancho { flex: 1 1 100%; }
+
+.ficha-resumen {
+  background: rgba(148, 163, 184, 0.12); border-radius: 8px; padding: .75rem 1rem; font-size: .9rem; color: #e2e8f0;
+  ul { margin: .35rem 0; padding-left: 1.1rem; }
+  small { color: #94a3b8; }
+}
+
+.btn.ia { align-self: flex-start; background: #6d4aff; }
+.btn.ia:disabled { opacity: .5; cursor: not-allowed; }
+.nota { color: #94a3b8; }
+
+.sugerencia {
+  background: rgba(59, 130, 246, 0.15); border-left: 4px solid #3b82f6; border-radius: 6px; padding: .75rem 1rem; font-size: .9rem; color: #e2e8f0;
+  p { margin: .35rem 0; }
+  small { color: #94a3b8; }
+}

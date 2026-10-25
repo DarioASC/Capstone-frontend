@@ -57,6 +57,10 @@
                 <button type="button" (click)="editar(est)" [attr.aria-label]="'Editar estructura ' + est.nombre" style="margin-right: 5px; background-color: #ffc107; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">✏️</button>
                 <button type="button" (click)="eliminar(est)" [attr.aria-label]="'Dar de baja estructura ' + est.nombre" style="margin-right: 5px; background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">🗑️</button>
               }
+              <button type="button" (click)="abrirDetalle(est)" [attr.aria-label]="'Ver ficha técnica y observaciones de ' + est.nombre"
+                      style="margin-right: 5px; background-color: #7c3aed; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">
+                📋 Ficha
+              </button>
               <button type="button" (click)="descargarReporte('pdf', est)" [disabled]="generandoReporte() !== ''"
                       [attr.aria-label]="'Descargar reporte PDF de ' + est.nombre"
                       style="margin-right: 5px; background-color: #0f766e; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">
@@ -131,6 +135,28 @@
             </select>
           </div>
 
+
+          <!-- FICHA TÉCNICA (opcional): sirve para estimar cuánto aguanta la estructura -->
+          <fieldset class="ficha-form">
+            <legend>Ficha técnica (opcional)</legend>
+            <div class="fila-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <select name="material" [(ngModel)]="form.material" aria-label="Material principal" style="padding: 8px; border-radius: 4px;">
+                <option value="">Material…</option>
+                @for (m of materiales; track m) { <option [value]="m">{{ m }}</option> }
+              </select>
+              <input type="number" name="altura_m" step="any" min="0" [(ngModel)]="form.altura_m" placeholder="Altura (m)" aria-label="Altura en metros" style="padding: 8px; border-radius: 4px;">
+              <input type="number" name="anio" step="1" [(ngModel)]="form.anio_construccion" placeholder="Año de construcción" aria-label="Año de construcción" style="padding: 8px; border-radius: 4px;">
+              <select name="conservacion" [(ngModel)]="form.estado_conservacion" aria-label="Estado de conservación" style="padding: 8px; border-radius: 4px;">
+                <option value="">Conservación…</option>
+                @for (c of estadosConservacion; track c) { <option [value]="c">{{ c }}</option> }
+              </select>
+              <input type="number" name="viento_diseno" step="1" min="1" [(ngModel)]="form.viento_diseno_kmh" placeholder="Viento de diseño (km/h)" aria-label="Viento de diseño en kilómetros por hora" style="padding: 8px; border-radius: 4px;">
+            </div>
+            <textarea name="descripcion" rows="3" maxlength="1000" [(ngModel)]="form.descripcion_tecnica"
+                      placeholder="Notas técnicas: cimentación, uso, refuerzos, reparaciones previas…"
+                      aria-label="Descripción técnica" class="ficha-texto"></textarea>
+          </fieldset>
+
           <!-- Vista previa en el mapa: se actualiza sola apenas lat/long son números válidos -->
           <app-mapa-ubicacion
             [latitud]="form.latitud"
@@ -149,4 +175,65 @@
       }
     </dialog>
   }
+
+  <!-- VENTANA: ficha técnica y observaciones del personal (todos los usuarios; las observaciones solo el personal) -->
+  <dialog #dialogoDetalle class="modal modal-detalle" aria-labelledby="titulo-detalle" (close)="alCerrarDetalle()">
+    @if (detalle(); as d) {
+      <h3 id="titulo-detalle">{{ d.nombre }}</h3>
+      <p class="resumen-detalle">
+        {{ d.tipo_estructura?.nombre ?? 'Sin tipo' }} · {{ d.empresa?.nombre ?? 'Sin empresa' }} ·
+        <span class="badge-estado" [attr.data-estado]="claseEstado(d.estado_riesgo)">{{ d.estado_riesgo }}</span>
+      </p>
+
+      <h4>Ficha técnica</h4>
+      <dl class="ficha-datos">
+        <div><dt>Material</dt><dd>{{ d.material ?? '—' }}</dd></div>
+        <div><dt>Altura</dt><dd>{{ d.altura_m !== null && d.altura_m !== undefined ? d.altura_m + ' m' : '—' }}</dd></div>
+        <div><dt>Año de construcción</dt><dd>{{ d.anio_construccion ?? '—' }}</dd></div>
+        <div><dt>Conservación</dt><dd>{{ d.estado_conservacion ?? '—' }}</dd></div>
+        <div><dt>Viento de diseño</dt><dd>{{ d.viento_diseno_kmh ? d.viento_diseno_kmh + ' km/h' : '—' }}</dd></div>
+      </dl>
+      @if (d.descripcion_tecnica) {
+        <p class="ficha-notas">{{ d.descripcion_tecnica }}</p>
+      }
+
+      @if (puedeObservar) {
+        <h4>Observaciones del personal</h4>
+        <form class="form-observacion" (submit)="$event.preventDefault(); agregarObservacion()">
+          <label for="obs-texto" class="solo-lector">Nueva observación</label>
+          <textarea id="obs-texto" rows="3" maxlength="1000" placeholder="Ej: Grieta nueva en la base norte, humedad en el muro este…"
+                    [value]="textoObservacion()" (input)="alEscribirObservacion($event)"></textarea>
+          <div class="obs-pie">
+            <small>{{ textoObservacion().length }}/1000</small>
+            <button type="submit" class="btn-guardar" [disabled]="!textoObservacion().trim() || guardandoObservacion()">
+              {{ guardandoObservacion() ? 'Guardando…' : 'Agregar observación' }}
+            </button>
+          </div>
+        </form>
+        @if (errorObservaciones()) { <p class="error-modal" role="alert">{{ errorObservaciones() }}</p> }
+
+        <ul class="lista-observaciones">
+          @for (o of observaciones(); track o.id) {
+            <li>
+              <div class="obs-cabecera">
+                <strong>{{ o.autor.nombre }}</strong>
+                @if (o.autor.rol) { <span class="obs-rol">{{ o.autor.rol }}</span> }
+                <time>{{ o.fecha | date:'dd-MM-yyyy HH:mm' }}</time>
+                @if (esAdmin) {
+                  <button type="button" class="obs-borrar" (click)="eliminarObservacion(o)" aria-label="Eliminar observación">🗑️</button>
+                }
+              </div>
+              <p>{{ o.texto }}</p>
+            </li>
+          } @empty {
+            <li class="obs-vacia">{{ cargandoObservaciones() ? 'Cargando observaciones…' : 'Aún no hay observaciones para esta estructura.' }}</li>
+          }
+        </ul>
+      }
+
+      <div class="acciones-modal">
+        <button type="button" class="btn-cancelar" (click)="cerrarDetalle()">Cerrar</button>
+      </div>
+    }
+  </dialog>
 </div>

@@ -1,6 +1,7 @@
 import { Component, ElementRef, ViewChild, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { EstructuraService, Estructura, TipoEstructura } from '../../servicios/estructura.service';
+import { EstructuraService, Estructura, TipoEstructura, ObservacionEstructura, MATERIALES, ESTADOS_CONSERVACION } from '../../servicios/estructura.service';
 import { EmpresaService, EmpresaResumen } from '../../servicios/empresa.service';
 import { AuthService } from '../../servicios/auth.service';
 import { ReporteService, FormatoReporte } from '../../servicios/reporte.service';
@@ -13,12 +14,18 @@ interface FormEstructura {
   longitud: number | null;
   estado_riesgo: string;
   empresa_id: number | null;
+  material: string;
+  altura_m: number | null;
+  anio_construccion: number | null;
+  estado_conservacion: string;
+  viento_diseno_kmh: number | null;
+  descripcion_tecnica: string;
 }
 
 @Component({
   selector: 'app-estructuras',
   standalone: true,
-  imports: [FormsModule, MapaUbicacionComponent],
+  imports: [FormsModule, MapaUbicacionComponent, DatePipe],
   templateUrl: './estructuras.html',
   styleUrl: './estructuras.scss'
 })
@@ -34,6 +41,21 @@ export class EstructurasComponent implements OnInit {
   // Solo el administrador interno crea, edita y da de baja estructuras. Todos los demás
   // (clientes, invitados, supervisores, inspectores) las ven en solo lectura, y cada
   // usuario externo ve únicamente las de su propia empresa (lo filtra el backend).
+  readonly materiales = MATERIALES;
+  readonly estadosConservacion = ESTADOS_CONSERVACION;
+
+  // Las observaciones las ven y escriben quienes tienen un rol operativo; los clientes externos no.
+  readonly puedeObservar = ['admin', 'supervisor', 'inspector'].includes(this.authService.obtenerRol() ?? '');
+
+  // Ventana de "Ficha y observaciones" de una estructura.
+  @ViewChild('dialogoDetalle') dialogoDetalle?: ElementRef<HTMLDialogElement>;
+  detalle = signal<Estructura | null>(null);
+  observaciones = signal<ObservacionEstructura[]>([]);
+  cargandoObservaciones = signal(false);
+  guardandoObservacion = signal(false);
+  errorObservaciones = signal('');
+  textoObservacion = signal('');
+
   readonly esAdmin = this.authService.obtenerTipoUsuario() === 'INTERNO' && this.authService.obtenerRol() === 'admin';
   empresas = signal<EmpresaResumen[]>([]);
 
@@ -68,7 +90,8 @@ export class EstructurasComponent implements OnInit {
   }
 
   private formVacio(): FormEstructura {
-    return { nombre: '', tipo_estructura_id: null, latitud: null, longitud: null, estado_riesgo: 'Sin Riesgo', empresa_id: null };
+    return { nombre: '', tipo_estructura_id: null, latitud: null, longitud: null, estado_riesgo: 'Sin Riesgo', empresa_id: null,
+      material: '', altura_m: null, anio_construccion: null, estado_conservacion: '', viento_diseno_kmh: null, descripcion_tecnica: '' };
   }
 
   private textoError(err: any, porDefecto: string): string {
@@ -147,7 +170,14 @@ export class EstructurasComponent implements OnInit {
       latitud: this.form.latitud as number,
       longitud: this.form.longitud as number,
       estado_riesgo: this.form.estado_riesgo,
-      empresa_id: this.form.empresa_id
+      empresa_id: this.form.empresa_id,
+      // Ficha técnica: vacío se envía como null para poder borrar un dato.
+      material: this.form.material || null,
+      altura_m: this.form.altura_m,
+      anio_construccion: this.form.anio_construccion,
+      estado_conservacion: this.form.estado_conservacion || null,
+      viento_diseno_kmh: this.form.viento_diseno_kmh,
+      descripcion_tecnica: this.form.descripcion_tecnica.trim() || null
     };
 
     const id = this.editandoId();
@@ -178,7 +208,13 @@ export class EstructurasComponent implements OnInit {
       latitud: est.latitud,
       longitud: est.longitud,
       estado_riesgo: est.estado_riesgo,
-      empresa_id: est.empresa?.id ?? null
+      empresa_id: est.empresa?.id ?? null,
+      material: est.material ?? '',
+      altura_m: est.altura_m ?? null,
+      anio_construccion: est.anio_construccion ?? null,
+      estado_conservacion: est.estado_conservacion ?? '',
+      viento_diseno_kmh: est.viento_diseno_kmh ?? null,
+      descripcion_tecnica: est.descripcion_tecnica ?? ''
     };
     // Si su empresa fue desactivada no está en el selector: se agrega solo para no perder la asignación.
     const emp = est.empresa;
@@ -233,5 +269,66 @@ export class EstructurasComponent implements OnInit {
   alternarMapaFila(est: Estructura) {
     if (!est.id) return;
     this.filaMapaAbierta.set(this.filaMapaAbierta() === est.id ? null : est.id);
+  }
+
+  // --- Ventana "Ficha y observaciones" ---
+  abrirDetalle(est: Estructura) {
+    this.detalle.set(est);
+    this.observaciones.set([]);
+    this.errorObservaciones.set('');
+    this.textoObservacion.set('');
+    this.dialogoDetalle?.nativeElement.showModal();
+    if (this.puedeObservar && est.id) this.cargarObservaciones(est.id);
+  }
+
+  cerrarDetalle() {
+    this.dialogoDetalle?.nativeElement.close();
+  }
+
+  alCerrarDetalle() {
+    this.detalle.set(null);
+  }
+
+  private cargarObservaciones(id: number) {
+    this.cargandoObservaciones.set(true);
+    this.estructuraService.listarObservaciones(id).subscribe({
+      next: (lista) => { this.observaciones.set(lista); this.cargandoObservaciones.set(false); },
+      error: (err) => {
+        this.cargandoObservaciones.set(false);
+        this.errorObservaciones.set(this.textoError(err, 'No se pudieron cargar las observaciones.'));
+      }
+    });
+  }
+
+  alEscribirObservacion(evento: Event) {
+    this.textoObservacion.set((evento.target as HTMLTextAreaElement).value);
+  }
+
+  agregarObservacion() {
+    const est = this.detalle();
+    const texto = this.textoObservacion().trim();
+    if (!est?.id || !texto || this.guardandoObservacion()) return;
+    this.guardandoObservacion.set(true);
+    this.errorObservaciones.set('');
+    this.estructuraService.crearObservacion(est.id, texto).subscribe({
+      next: (o) => {
+        this.observaciones.update(l => [o, ...l]);
+        this.textoObservacion.set('');
+        this.guardandoObservacion.set(false);
+      },
+      error: (err) => {
+        this.guardandoObservacion.set(false);
+        this.errorObservaciones.set(this.textoError(err, 'No se pudo guardar la observación.'));
+      }
+    });
+  }
+
+  eliminarObservacion(o: ObservacionEstructura) {
+    const est = this.detalle();
+    if (!est?.id || !confirm('¿Eliminar esta observación? Esta acción no se puede deshacer.')) return;
+    this.estructuraService.eliminarObservacion(est.id, o.id).subscribe({
+      next: () => this.observaciones.update(l => l.filter(x => x.id !== o.id)),
+      error: (err) => this.errorObservaciones.set(this.textoError(err, 'No se pudo eliminar la observación.'))
+    });
   }
 }
