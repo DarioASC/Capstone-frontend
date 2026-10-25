@@ -25,6 +25,7 @@ export class AlertasComponent implements OnInit {
   error = signal('');
 
   estructuraFiltro: number | null = null;
+  tipoFiltro: string | null = null;
 
   ngOnInit() {
     this.estructuraService.obtenerEstructuras().subscribe({ next: (d) => this.estructuras.set(d) });
@@ -38,7 +39,7 @@ export class AlertasComponent implements OnInit {
 
   cargar(pagina: number) {
     this.cargando.set(true);
-    this.alertaService.listar(pagina, this.estructuraFiltro).subscribe({
+    this.alertaService.listar(pagina, this.estructuraFiltro, 10, this.tipoFiltro).subscribe({
       next: (res) => { this.resultado.set(res); this.cargando.set(false); },
       error: (err) => { this.error.set(this.textoError(err, 'No se pudieron cargar las alertas.')); this.cargando.set(false); }
     });
@@ -64,10 +65,10 @@ export class AlertasComponent implements OnInit {
       next: (r) => {
         this.evaluando.set(false);
         this.mensaje.set(
-          `Evaluación completa: ${r.estructuras_evaluadas} estructura(s) revisada(s), ${r.alertas_generadas} alerta(s) nueva(s), ` +
+          `Evaluación completa: ${r.estructuras_evaluadas} estructura(s) revisada(s), ${r.alertas_generadas} alerta(s) climática(s) y ${r.alertas_sismicas} sísmica(s) nueva(s), ` +
           `${r.vueltas_a_la_normalidad} volvieron a la normalidad.` +
           (r.sin_umbral_configurado > 0 ? ` ${r.sin_umbral_configurado} sin umbral configurado.` : '') +
-          (r.errores.length > 0 ? ` ${r.errores.length} con error de clima.` : '')
+          (r.errores.length > 0 ? ` ${r.errores.length} con error (clima o sismos).` : '')
         );
         this.cargar(1);
       },

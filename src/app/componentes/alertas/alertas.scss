@@ -29,3 +29,5 @@ td.vacio { text-align: center; padding: 15px; }
 .paginacion { display: flex; gap: 15px; align-items: center; justify-content: center; margin-top: 15px; }
 
 .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.etiqueta.tipo { background: #1d4ed8; }
+.etiqueta.tipo.sismo { background: #7c3aed; }

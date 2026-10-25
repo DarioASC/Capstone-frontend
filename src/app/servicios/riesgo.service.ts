@@ -6,6 +6,7 @@ export interface ResumenEvaluacion {
   estructuras_evaluadas: number;
   sin_umbral_configurado: number;
   alertas_generadas: number;
+  alertas_sismicas: number;
   vueltas_a_la_normalidad: number;
   errores: { estructura_id: number; motivo: string }[];
 }

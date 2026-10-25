@@ -1,6 +1,6 @@
 <section class="alertas">
-  <h2>Alertas Climáticas</h2>
-  <p class="descripcion">Se generan solas cuando el clima real supera el umbral configurado para cada tipo de estructura (RF01).</p>
+  <h2>Alertas</h2>
+  <p class="descripcion">Se generan solas cuando el clima real supera el umbral de una estructura o cuando ocurre un sismo cercano (RF01).</p>
 
   <p class="aviso ok" role="status">{{ mensaje() }}</p>
   @if (error()) {
@@ -17,17 +17,26 @@
         }
       </select>
     </div>
+    <div class="campo">
+      <label for="a-tipo">Tipo de alerta</label>
+      <select id="a-tipo" name="tipo" [(ngModel)]="tipoFiltro" (ngModelChange)="filtrar()">
+        <option [ngValue]="null">Todas</option>
+        <option value="CLIMA">Clima</option>
+        <option value="SISMO">Sismo</option>
+      </select>
+    </div>
     <button type="button" class="btn primario" (click)="evaluarAhora()" [disabled]="evaluando()">
-      {{ evaluando() ? 'Evaluando…' : 'Evaluar riesgo climático ahora' }}
+      {{ evaluando() ? 'Evaluando…' : 'Evaluar riesgos ahora' }}
     </button>
   </div>
 
   <div class="tabla-scroll">
     <table class="tabla-cards">
-      <caption class="solo-lectores">Historial de alertas climáticas, {{ resultado().total }} resultados</caption>
+      <caption class="solo-lectores">Historial de alertas, {{ resultado().total }} resultados</caption>
       <thead>
         <tr>
           <th scope="col">Fecha</th>
+          <th scope="col">Tipo</th>
           <th scope="col">Estructura</th>
           <th scope="col">Descripción</th>
           <th scope="col">Notificada</th>
@@ -37,13 +46,14 @@
         @for (a of resultado().datos; track a.id) {
           <tr>
             <td data-label="Fecha">{{ a.fecha_emision | date:'dd-MM-yyyy HH:mm' }}</td>
+            <td data-label="Tipo"><span class="etiqueta tipo" [class.sismo]="a.tipo === 'SISMO'">{{ a.tipo === 'SISMO' ? 'Sismo' : 'Clima' }}</span></td>
             <td data-label="Estructura">{{ a.estructura?.nombre ?? '—' }}</td>
             <td data-label="Descripción">{{ a.descripcion }}</td>
             <td data-label="Notificada"><span class="etiqueta" [class.si]="a.notificada">{{ a.notificada ? 'Sí' : 'Pendiente' }}</span></td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="4" class="vacio">{{ cargando() ? 'Cargando alertas…' : 'No hay alertas registradas todavía.' }}</td>
+            <td colspan="5" class="vacio">{{ cargando() ? 'Cargando alertas…' : 'No hay alertas registradas todavía.' }}</td>
           </tr>
         }
       </tbody>

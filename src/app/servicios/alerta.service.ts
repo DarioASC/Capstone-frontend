@@ -8,6 +8,7 @@ export interface Alerta {
   fecha_emision: string;
   descripcion: string;
   notificada: boolean;
+  tipo: 'CLIMA' | 'SISMO';
 }
 
 export interface ResultadoAlertas {
@@ -25,9 +26,10 @@ export class AlertaService {
   private http = inject(HttpClient);
   private apiUrl = `${API_URL}/alertas`;
 
-  listar(pagina: number, estructuraId: number | null, limite = 10) {
+  listar(pagina: number, estructuraId: number | null, limite = 10, tipo: string | null = null) {
     let params = new HttpParams().set('pagina', pagina).set('limite', limite);
     if (estructuraId !== null) params = params.set('estructura_id', estructuraId);
+    if (tipo) params = params.set('tipo', tipo);
     return this.http.get<ResultadoAlertas>(this.apiUrl, { params });
   }
 }
