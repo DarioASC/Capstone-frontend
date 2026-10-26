@@ -1,0 +1,39 @@
+.configuracion { color: white; padding: 20px; max-width: 760px; }
+h2 { margin-top: 0; margin-bottom: 4px; }
+.descripcion { color: #94a3b8; margin-top: 0; margin-bottom: 20px; }
+.cargando { color: #94a3b8; }
+
+.aviso { margin: 8px 0; font-weight: bold; min-height: 1.2em; }
+.aviso.ok { color: #4caf50; }
+.aviso.error { color: #f87171; }
+
+.panel { background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 8px; padding: 15px 18px; margin: 0 0 20px; min-width: 0; }
+.panel legend { padding: 0 8px; font-weight: bold; }
+
+.ajuste { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.ajuste label { font-size: 0.9rem; color: #cbd5e1; }
+.ajuste .fila { display: flex; gap: 8px; align-items: center; }
+.ajuste input { flex: 1; min-width: 0; padding: 8px; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; }
+.ajuste input::placeholder { color: #64748b; }
+.origen { color: #94a3b8; }
+.origen.del-panel strong { color: #86efac; }
+.ayuda { color: #94a3b8; }
+
+.prueba { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin-top: 4px; }
+.resultado { margin: 4px 0 0; font-weight: bold; }
+.resultado.ok { color: #4ade80; }
+.resultado.fallo { color: #f87171; }
+
+.acciones { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.btn { border: none; border-radius: 4px; cursor: pointer; color: white; padding: 10px 15px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primario { background: #4caf50; }
+.btn.secundario { background: #475569; }
+.btn.mini { padding: 6px 10px; font-size: 0.85rem; }
+.btn.peligro { background: #dc2626; }
+
+@media (max-width: 600px) {
+  .configuracion { padding: 12px; }
+  .ajuste .fila { flex-wrap: wrap; }
+}

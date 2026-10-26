@@ -9,6 +9,7 @@ import { EmpresasComponent } from './componentes/empresas/empresas';
 import { UsuariosComponent } from './componentes/usuarios/usuarios';
 import { InspeccionesComponent } from './componentes/inspecciones/inspecciones';
 import { UmbralesComponent } from './componentes/umbrales/umbrales';
+import { ConfiguracionComponent } from './componentes/configuracion/configuracion';
 import { AlertasComponent } from './componentes/alertas/alertas';
 import { rolesGuard } from './auth/roles-guard';
 
@@ -57,6 +58,12 @@ export const routes: Routes = [
   {
     path: 'umbrales',
     component: UmbralesComponent,
+    canActivate: [rolesGuard],
+    data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
+  },
+  {
+    path: 'configuracion',
+    component: ConfiguracionComponent,
     canActivate: [rolesGuard],
     data: { tiposPermitidos: ['INTERNO'], rolesPermitidos: ['admin'] }
   },

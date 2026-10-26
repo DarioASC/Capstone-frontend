@@ -1,0 +1,63 @@
+<section class="configuracion">
+  <h2>Configuración de APIs</h2>
+  <p class="descripcion">Claves y parámetros de los servicios externos. Los cambios se aplican al instante. Las claves se guardan cifradas y nunca se muestran completas.</p>
+
+  <p class="aviso ok" role="status">{{ mensaje() }}</p>
+  @if (error()) {
+    <p class="aviso error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="cargando">Cargando configuración…</p>
+  }
+
+  <form (ngSubmit)="guardar()">
+    @for (g of grupos; track g) {
+      <fieldset class="panel">
+        <legend>{{ g === 'Gemini' ? 'Gemini (análisis de fotos y sugerencias de umbral)' : g === 'Clima' ? 'Clima (Open-Meteo)' : 'Actividad sísmica (USGS)' }}</legend>
+
+        @for (a of de(g); track a.clave) {
+          <div class="ajuste">
+            <label [for]="'aj-' + a.clave">{{ a.etiqueta }}</label>
+            <div class="fila">
+              <input [id]="'aj-' + a.clave" [name]="a.clave"
+                     [type]="a.secreto ? 'password' : (a.tipo === 'numero' ? 'number' : 'text')"
+                     [attr.step]="a.tipo === 'numero' ? '0.1' : null"
+                     [attr.autocomplete]="a.secreto ? 'new-password' : 'off'"
+                     [placeholder]="a.valor ?? 'Sin configurar'"
+                     [(ngModel)]="nuevos[a.clave]">
+              @if (a.origen === 'panel') {
+                <button type="button" class="btn mini peligro" (click)="quitar(a)" [attr.aria-label]="'Quitar ' + a.etiqueta">Quitar</button>
+              }
+            </div>
+            <small class="origen" [class.del-panel]="a.origen === 'panel'">
+              Actual: <strong>{{ a.valor ?? '—' }}</strong> · {{ textoOrigen(a) }}
+            </small>
+            @if (a.ayuda) {
+              <small class="ayuda">{{ a.ayuda }}</small>
+            }
+          </div>
+        }
+
+        @if (g === 'Gemini') {
+          <div class="prueba">
+            <button type="button" class="btn secundario" (click)="probarGemini()" [disabled]="probando()">
+              {{ probando() ? 'Probando…' : '🔌 Probar conexión con Gemini' }}
+            </button>
+            <small class="ayuda">Prueba la clave que escribiste arriba o, si el campo está vacío, la que está en uso.</small>
+            @if (resultadoPrueba(); as r) {
+              <p class="resultado" [class.ok]="r.ok" [class.fallo]="!r.ok" role="status">{{ r.ok ? '✅' : '❌' }} {{ r.mensaje }}</p>
+            }
+          </div>
+        }
+      </fieldset>
+    }
+
+    <div class="acciones">
+      <button type="submit" class="btn primario" [disabled]="!hayCambios || guardando()">
+        {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+      <small class="ayuda">Solo se guardan los campos que escribas; los vacíos no se modifican.</small>
+    </div>
+  </form>
+</section>
