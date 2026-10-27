@@ -1,5 +1,5 @@
-import { Component, ElementRef, ViewChild, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, ElementRef, ViewChild, inject, OnInit, signal, computed } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { EstructuraService, Estructura, TipoEstructura, ObservacionEstructura, MATERIALES, ESTADOS_CONSERVACION } from '../../servicios/estructura.service';
 import { EmpresaService, EmpresaResumen } from '../../servicios/empresa.service';
@@ -25,7 +25,7 @@ interface FormEstructura {
 @Component({
   selector: 'app-estructuras',
   standalone: true,
-  imports: [FormsModule, MapaUbicacionComponent, DatePipe],
+  imports: [FormsModule, MapaUbicacionComponent, DatePipe, DecimalPipe],
   templateUrl: './estructuras.html',
   styleUrl: './estructuras.scss'
 })
@@ -62,6 +62,18 @@ export class EstructurasComponent implements OnInit {
   // Estado que cambia dentro de callbacks HTTP: va en signals para que la
   // pantalla se actualice al instante (la app no usa zone.js).
   listaEstructuras = signal<Estructura[]>([]);
+
+  // Búsqueda y filtro por estado sobre la lista ya cargada (no vuelve a pedir nada al servidor).
+  busqueda = signal('');
+  filtroEstado = signal('');
+  estructurasFiltradas = computed(() => {
+    const texto = this.busqueda().trim().toLowerCase();
+    const estado = this.filtroEstado();
+    return this.listaEstructuras().filter(e =>
+      (!estado || e.estado_riesgo === estado) &&
+      (!texto || [e.nombre, e.tipo_estructura?.nombre, e.empresa?.nombre].some(v => (v ?? '').toLowerCase().includes(texto)))
+    );
+  });
   tipos = signal<TipoEstructura[]>([]);
   mensaje = signal('');
   error = signal('');
@@ -108,6 +120,23 @@ export class EstructurasComponent implements OnInit {
       case 'En Riesgo': return 'enriesgo';   // lo pone solo la vigilancia climática
       default: return 'sin';
     }
+  }
+
+  // Mismo nombre que ve el usuario en el dashboard ("Peligro Crítico"); el valor guardado no cambia.
+  etiquetaEstado(estado: string): string {
+    switch (estado) {
+      case 'Precaucion': return 'Precaución';
+      case 'Peligro': return 'Peligro crítico';
+      default: return estado;
+    }
+  }
+
+  alBuscar(evento: Event) {
+    this.busqueda.set((evento.target as HTMLInputElement).value);
+  }
+
+  alFiltrarEstado(evento: Event) {
+    this.filtroEstado.set((evento.target as HTMLSelectElement).value);
   }
 
   get editando(): boolean {
