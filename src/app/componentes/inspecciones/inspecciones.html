@@ -22,18 +22,36 @@
           </select>
         </div>
 
-        <div class="campo">
-          <label for="i-foto">Fotografía (JPG, PNG o WebP, máx. 10 MB)</label>
-          <input id="i-foto" #inputFoto type="file" accept="image/jpeg,image/png,image/webp" (change)="alElegirArchivo($event)">
+        <div class="campo campo-fotos">
+          <span id="i-foto-titulo">Fotografías (JPG, PNG o WebP, máx. 10 MB cada una, hasta {{ maxFotos }})</span>
+          <!-- El input real queda oculto; la etiqueta hace de botón y se puede elegir con teclado. -->
+          <input id="i-foto" #inputFoto class="input-oculto" type="file" multiple
+                 accept="image/jpeg,image/png,image/webp" aria-labelledby="i-foto-titulo"
+                 (change)="alElegirArchivos($event)">
+          <label for="i-foto" class="btn-archivo">📷 {{ fotosElegidas().length ? 'Agregar más fotos' : 'Elegir fotos' }}</label>
         </div>
-
-        @if (vistaPrevia()) {
-          <img class="previa" [src]="vistaPrevia()" alt="Vista previa de la fotografía seleccionada">
-        }
       </div>
 
+      @if (fotosElegidas().length) {
+        <ul class="previas" aria-label="Fotos seleccionadas">
+          @for (f of fotosElegidas(); track f.url) {
+            <li>
+              <img [src]="f.url" [alt]="'Vista previa de ' + f.archivo.name">
+              <button type="button" class="quitar" (click)="quitarFoto(f)" [disabled]="subiendo()"
+                      [attr.aria-label]="'Quitar la foto ' + f.archivo.name">×</button>
+              <span class="nombre-foto" [title]="f.archivo.name">{{ f.archivo.name }}</span>
+            </li>
+          }
+        </ul>
+        <p class="contador-fotos">{{ fotosElegidas().length }} de {{ maxFotos }} fotos seleccionadas · cada foto crea una inspección</p>
+      }
+
       <button type="submit" class="btn primario" [disabled]="!puedeEnviar">
-        {{ subiendo() ? 'Subiendo…' : 'Registrar inspección' }}
+        @if (progresoSubida(); as p) {
+          Subiendo {{ p.hechas + 1 > p.total ? p.total : p.hechas + 1 }} de {{ p.total }}…
+        } @else {
+          {{ fotosElegidas().length > 1 ? 'Registrar ' + fotosElegidas().length + ' inspecciones' : 'Registrar inspección' }}
+        }
       </button>
     </form>
   }

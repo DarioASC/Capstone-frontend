@@ -13,7 +13,26 @@ h2 { margin-top: 0; }
 .campo label { font-size: 0.85rem; color: #cbd5e1; }
 .campo input, .campo select { padding: 8px; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: white; }
 
-.previa { max-height: 120px; max-width: 200px; border-radius: 6px; border: 1px solid #475569; }
+/* ---------- Selector de varias fotos ---------- */
+.campo-fotos > span { font-size: 0.85rem; color: #cbd5e1; }
+.input-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.btn-archivo {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; cursor: pointer;
+  padding: 9px 14px; border-radius: 6px; border: 1px dashed #64748b; background: #0f172a; color: #e2e8f0; font-size: 0.92rem;
+  &:hover { border-color: #3b82f6; background: #1e293b; }
+}
+.input-oculto:focus-visible + .btn-archivo { outline: 3px solid #3b82f6; outline-offset: 2px; }
+
+.previas { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; padding: 0; }
+.previas li { position: relative; width: 112px; }
+.previas img { display: block; width: 112px; height: 84px; object-fit: cover; border-radius: 6px; border: 1px solid #475569; }
+.previas .quitar {
+  position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; padding: 0; border-radius: 50%;
+  border: 0; background: #b91c1c; color: #fff; font-size: 16px; line-height: 1; cursor: pointer;
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+.nombre-foto { display: block; margin-top: 4px; font-size: 0.72rem; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contador-fotos { margin: 0 0 12px; font-size: 0.82rem; color: #94a3b8; }
 
 .acciones-form { display: flex; gap: 10px; }
 
@@ -21,7 +40,7 @@ h2 { margin-top: 0; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn.primario { background: #4caf50; }
 .btn.secundario { background: #666; }
-.btn.mini { padding: 5px 10px; font-size: 0.85rem; background: #3b82f6; }
+.btn.mini { padding: 5px 10px; font-size: 0.85rem; background: #3b82f6; white-space: nowrap; }
 
 .tabla-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; background: #1e1e1e; text-align: left; }
@@ -44,3 +63,8 @@ td.vacio { text-align: center; padding: 15px; }
 
 /* Botón "Confirmar tal cual": antes no tenía color y quedaba blanco sobre blanco. */
 .btn.confirmar { background: #0d9488; }
+
+/* Historial más ordenado: la fecha y los botones no se parten, y el estado + "Reintentar" van en línea. */
+td[data-label="Fecha"] { white-space: nowrap; }
+td[data-label="Estado"] { white-space: nowrap; }
+td[data-label="Estado"] .btn.mini { margin-left: 6px; background: #b45309; }

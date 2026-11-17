@@ -1,95 +1,110 @@
-<div style="padding: 20px; color: white;">
+<div class="pagina-estructuras">
   <h2>{{ esAdmin ? 'Gestión de Estructuras Físicas' : 'Estructuras Físicas' }}</h2>
 
   <!-- Avisos: role="status"/"alert" hacen que los lectores de pantalla los anuncien solos -->
-  <p role="status" style="color: #4caf50; font-weight: bold; min-height: 1.2em; margin: 8px 0;">{{ mensaje() }}</p>
+  <p role="status" class="aviso-ok">{{ mensaje() }}</p>
   @if (error()) {
-    <p role="alert" style="color: #f87171; font-weight: bold; margin: 8px 0;">{{ error() }}</p>
+    <p role="alert" class="aviso-error">{{ error() }}</p>
   }
 
-  <!-- RF05: reporte ejecutivo consolidado (PDF o JSON), de lo que cada usuario puede ver -->
-  <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px; flex-wrap: wrap;">
-    <strong>Reporte general:</strong>
-    <button type="button" (click)="descargarReporte('pdf')" [disabled]="generandoReporte() !== ''"
-            style="padding: 8px 14px; background: #3b82f6; color: white; border: none; border-radius: 4px; cursor: pointer;">
-      {{ generandoReporte() === 'general-pdf' ? 'Generando…' : 'Descargar PDF' }}
-    </button>
-    <button type="button" (click)="descargarReporte('json')" [disabled]="generandoReporte() !== ''"
-            style="padding: 8px 14px; background: #475569; color: white; border: none; border-radius: 4px; cursor: pointer;">
-      {{ generandoReporte() === 'general-json' ? 'Generando…' : 'Descargar JSON' }}
-    </button>
+  <!-- Barra de herramientas: búsqueda, filtro por estado, reporte general y alta -->
+  <div class="barra-herramientas">
+    <div class="filtros">
+      <label class="solo-lector" for="buscar-estructura">Buscar estructura</label>
+      <input id="buscar-estructura" type="search" placeholder="Buscar por nombre, tipo o empresa…"
+             [value]="busqueda()" (input)="alBuscar($event)">
+      <label class="solo-lector" for="filtro-estado">Filtrar por estado de riesgo</label>
+      <select id="filtro-estado" [value]="filtroEstado()" (change)="alFiltrarEstado($event)">
+        <option value="">Todos los estados</option>
+        <option value="Sin Riesgo">Sin riesgo</option>
+        <option value="Precaucion">Precaución</option>
+        <option value="Peligro">Peligro crítico</option>
+        <option value="En Riesgo">En riesgo</option>
+      </select>
+    </div>
+
+    <div class="acciones-barra">
+      <!-- RF05: reporte ejecutivo consolidado (PDF o JSON), de lo que cada usuario puede ver -->
+      <div class="grupo-acciones" role="group" aria-label="Reporte general">
+        <span class="etiqueta-grupo">Reporte general</span>
+        <button type="button" class="btn-accion" (click)="descargarReporte('pdf')" [disabled]="generandoReporte() !== ''">
+          {{ generandoReporte() === 'general-pdf' ? 'Generando…' : '📄 PDF' }}
+        </button>
+        <button type="button" class="btn-accion" (click)="descargarReporte('json')" [disabled]="generandoReporte() !== ''">
+          {{ generandoReporte() === 'general-json' ? 'Generando…' : 'JSON' }}
+        </button>
+      </div>
+
+      <!-- Crear: solo el administrador interno (el formulario vive en la ventana emergente de más abajo) -->
+      @if (esAdmin) {
+        <button type="button" class="btn-nuevo" (click)="nuevo()">➕ Nueva estructura</button>
+      }
+    </div>
   </div>
 
-  <!-- Crear: solo el administrador interno (el formulario vive en la ventana emergente de más abajo) -->
-  @if (esAdmin) {
-    <div style="margin-bottom: 15px;">
-      <button type="button" class="btn-nuevo" (click)="nuevo()">➕ Nueva estructura</button>
-    </div>
-  }
-
   <!-- TABLA DE DATOS -->
-  <div class="tabla-wrap" style="overflow-x: auto;">
-    <table class="tabla-cards" border="1" style="width: 100%; text-align: left; border-collapse: collapse; background-color: #1e1e1e;">
-      <thead style="background-color: #333;">
+  <div class="tabla-wrap">
+    <table class="tabla-cards tabla-estructuras">
+      <caption class="solo-lector">Estructuras físicas, {{ estructurasFiltradas().length }} resultados</caption>
+      <thead>
         <tr>
-          <th scope="col" style="padding: 10px;">ID</th>
-          <th scope="col" style="padding: 10px;">Nombre</th>
-          <th scope="col" style="padding: 10px;">Tipo</th>
-          <th scope="col" style="padding: 10px;">Empresa</th>
-          <th scope="col" style="padding: 10px;">Coordenadas</th>
-          <th scope="col" style="padding: 10px;">Estado de Riesgo</th>
-          <th scope="col" style="padding: 10px;">Acciones</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Empresa</th>
+          <th scope="col">Coordenadas</th>
+          <th scope="col">Estado de riesgo</th>
+          <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        @for (est of listaEstructuras(); track est.id) {
+        @for (est of estructurasFiltradas(); track est.id) {
           <tr>
-            <td data-label="ID" style="padding: 10px;">{{ est.id }}</td>
-            <td data-label="Nombre" style="padding: 10px;">{{ est.nombre }}</td>
-            <td data-label="Tipo" style="padding: 10px;">{{ est.tipo_estructura?.nombre ?? 'Sin tipo' }}</td>
-            <td data-label="Empresa" style="padding: 10px;">{{ est.empresa?.nombre ?? 'Sin empresa' }}</td>
-            <td data-label="Coordenadas" style="padding: 10px;">{{ est.latitud }}, {{ est.longitud }}</td>
-            <td data-label="Estado de Riesgo" style="padding: 10px;">
-              <span class="badge-estado" [attr.data-estado]="claseEstado(est.estado_riesgo)">{{ est.estado_riesgo }}</span>
+            <td data-label="Nombre" class="celda-nombre"><span>{{ est.nombre }}</span></td>
+            <td data-label="Tipo"><span>{{ est.tipo_estructura?.nombre ?? 'Sin tipo' }}</span></td>
+            <td data-label="Empresa"><span>{{ est.empresa?.nombre ?? 'Sin empresa' }}</span></td>
+            <td data-label="Coordenadas" class="celda-coord"><span>{{ est.latitud | number:'1.4-4' }}, {{ est.longitud | number:'1.4-4' }}</span></td>
+            <td data-label="Estado de riesgo">
+              <span class="badge-estado" [attr.data-estado]="claseEstado(est.estado_riesgo)">{{ etiquetaEstado(est.estado_riesgo) }}</span>
             </td>
-            <td data-label="Acciones" style="padding: 10px; white-space: nowrap;">
-              @if (esAdmin) {
-                <button type="button" (click)="editar(est)" [attr.aria-label]="'Editar estructura ' + est.nombre" style="margin-right: 5px; background-color: #ffc107; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">✏️</button>
-                <button type="button" (click)="eliminar(est)" [attr.aria-label]="'Dar de baja estructura ' + est.nombre" style="margin-right: 5px; background-color: #dc3545; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">🗑️</button>
-              }
-              <button type="button" (click)="abrirDetalle(est)" [attr.aria-label]="'Ver ficha técnica y observaciones de ' + est.nombre"
-                      style="margin-right: 5px; background-color: #7c3aed; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">
-                📋 Ficha
-              </button>
-              <button type="button" (click)="descargarReporte('pdf', est)" [disabled]="generandoReporte() !== ''"
-                      [attr.aria-label]="'Descargar reporte PDF de ' + est.nombre"
-                      style="margin-right: 5px; background-color: #0f766e; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">
-                {{ generandoReporte() === est.id + '-pdf' ? 'Generando…' : '📄 PDF' }}
-              </button>
-              <button type="button" (click)="descargarReporte('json', est)" [disabled]="generandoReporte() !== ''"
-                      [attr.aria-label]="'Descargar reporte JSON de ' + est.nombre"
-                      style="margin-right: 5px; background-color: #475569; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">
-                JSON
-              </button>
-              <button type="button" (click)="alternarMapaFila(est)"
-                      [attr.aria-expanded]="filaMapaAbierta() === est.id"
-                      [attr.aria-controls]="'mapa-fila-' + est.id"
-                      [attr.aria-label]="(filaMapaAbierta() === est.id ? 'Ocultar mapa de ' : 'Ver mapa de ') + est.nombre"
-                      style="background-color: #3b82f6; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">
-                🗺️ {{ filaMapaAbierta() === est.id ? 'Ocultar mapa' : 'Ver mapa' }}
-              </button>
+            <td data-label="Acciones" class="celda-acciones">
+              <div class="acciones-fila">
+                <div class="grupo-acciones" role="group" [attr.aria-label]="'Ver ' + est.nombre">
+                  <button type="button" class="btn-accion" (click)="abrirDetalle(est)"
+                          [attr.aria-label]="'Ver ficha técnica y observaciones de ' + est.nombre">📋 Ficha</button>
+                  <button type="button" class="btn-accion" (click)="alternarMapaFila(est)"
+                          [attr.aria-expanded]="filaMapaAbierta() === est.id"
+                          [attr.aria-controls]="'mapa-fila-' + est.id"
+                          [attr.aria-label]="(filaMapaAbierta() === est.id ? 'Ocultar mapa de ' : 'Ver mapa de ') + est.nombre">
+                    🗺️ {{ filaMapaAbierta() === est.id ? 'Ocultar' : 'Mapa' }}
+                  </button>
+                </div>
+                <div class="grupo-acciones" role="group" [attr.aria-label]="'Reportes de ' + est.nombre">
+                  <button type="button" class="btn-accion" (click)="descargarReporte('pdf', est)" [disabled]="generandoReporte() !== ''"
+                          [attr.aria-label]="'Descargar reporte PDF de ' + est.nombre">
+                    {{ generandoReporte() === est.id + '-pdf' ? 'Generando…' : '📄 PDF' }}
+                  </button>
+                  <button type="button" class="btn-accion" (click)="descargarReporte('json', est)" [disabled]="generandoReporte() !== ''"
+                          [attr.aria-label]="'Descargar reporte JSON de ' + est.nombre">JSON</button>
+                </div>
+                @if (esAdmin) {
+                  <div class="grupo-acciones" role="group" [attr.aria-label]="'Administrar ' + est.nombre">
+                    <button type="button" class="btn-accion btn-icono" (click)="editar(est)" [attr.aria-label]="'Editar estructura ' + est.nombre" title="Editar">✏️</button>
+                    <button type="button" class="btn-accion btn-icono btn-peligro" (click)="eliminar(est)" [attr.aria-label]="'Dar de baja estructura ' + est.nombre" title="Dar de baja">🗑️</button>
+                  </div>
+                }
+              </div>
             </td>
           </tr>
           @if (filaMapaAbierta() === est.id) {
-            <tr>
-              <td colspan="7" [id]="'mapa-fila-' + est.id" style="padding: 10px; background: #151515;">
+            <tr class="fila-mapa">
+              <td colspan="6" [id]="'mapa-fila-' + est.id">
                 <app-mapa-ubicacion [latitud]="est.latitud" [longitud]="est.longitud" [etiqueta]="est.nombre"></app-mapa-ubicacion>
               </td>
             </tr>
           }
         } @empty {
           <tr>
-            <td colspan="7" style="padding: 15px; text-align: center;">No hay estructuras registradas aún.</td>
+            <td colspan="6" class="vacio">{{ listaEstructuras().length ? 'Ninguna estructura coincide con la búsqueda.' : 'No hay estructuras registradas aún.' }}</td>
           </tr>
         }
       </tbody>
@@ -107,50 +122,67 @@
             <p role="alert" class="error-modal">{{ errorFormulario() }}</p>
           }
 
-          <div class="fila-form" style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
-            <input type="text" name="nombre" [(ngModel)]="form.nombre" placeholder="Nombre (Ej. Bodega Sur)" aria-label="Nombre de la estructura" style="padding: 8px; border-radius: 4px;">
-
-            <select name="tipo" [(ngModel)]="form.tipo_estructura_id" aria-label="Tipo de estructura" style="padding: 8px; border-radius: 4px;">
-              <option [ngValue]="null">Selecciona un tipo…</option>
-              @for (t of tipos(); track t.id) {
-                <option [ngValue]="t.id">{{ t.nombre }}</option>
-              }
-            </select>
-
-            <input type="number" name="latitud" step="any" [(ngModel)]="form.latitud" placeholder="Latitud" aria-label="Latitud" style="padding: 8px; border-radius: 4px;">
-            <input type="number" name="longitud" step="any" [(ngModel)]="form.longitud" placeholder="Longitud" aria-label="Longitud" style="padding: 8px; border-radius: 4px;">
-
-            <select name="estado" class="sel-estado" [attr.data-estado]="claseEstado(form.estado_riesgo)"
-                    [(ngModel)]="form.estado_riesgo" aria-label="Estado de riesgo" style="padding: 8px; border-radius: 4px;">
-              <option value="Sin Riesgo">🟢 Sin Riesgo</option>
-              <option value="Precaucion">🟡 Precaución</option>
-              <option value="Peligro">🔴 Peligro Crítico</option>
-            </select>
-
-            <select name="empresa" [(ngModel)]="form.empresa_id" aria-label="Empresa dueña de la estructura" style="padding: 8px; border-radius: 4px;">
-              <option [ngValue]="null">Sin empresa</option>
-              @for (e of empresas(); track e.id) {
-                <option [ngValue]="e.id">{{ e.nombre }}</option>
-              }
-            </select>
+          <div class="grid-form">
+            <label class="campo-f campo-ancho"><span>Nombre de la estructura</span>
+              <input type="text" name="nombre" [(ngModel)]="form.nombre" placeholder="Ej. Bodega Sur" required>
+            </label>
+            <label class="campo-f"><span>Tipo de estructura</span>
+              <select name="tipo" [(ngModel)]="form.tipo_estructura_id">
+                <option [ngValue]="null">Selecciona un tipo…</option>
+                @for (t of tipos(); track t.id) {
+                  <option [ngValue]="t.id">{{ t.nombre }}</option>
+                }
+              </select>
+            </label>
+            <label class="campo-f"><span>Empresa dueña</span>
+              <select name="empresa" [(ngModel)]="form.empresa_id">
+                <option [ngValue]="null">Sin empresa</option>
+                @for (e of empresas(); track e.id) {
+                  <option [ngValue]="e.id">{{ e.nombre }}</option>
+                }
+              </select>
+            </label>
+            <label class="campo-f"><span>Latitud</span>
+              <input type="number" name="latitud" step="any" [(ngModel)]="form.latitud" placeholder="Ej. -33.4489">
+            </label>
+            <label class="campo-f"><span>Longitud</span>
+              <input type="number" name="longitud" step="any" [(ngModel)]="form.longitud" placeholder="Ej. -70.6693">
+            </label>
+            <label class="campo-f"><span>Estado de riesgo</span>
+              <select name="estado" class="sel-estado" [attr.data-estado]="claseEstado(form.estado_riesgo)" [(ngModel)]="form.estado_riesgo">
+                <option value="Sin Riesgo">🟢 Sin riesgo</option>
+                <option value="Precaucion">🟡 Precaución</option>
+                <option value="Peligro">🔴 Peligro crítico</option>
+              </select>
+            </label>
           </div>
 
 
           <!-- FICHA TÉCNICA (opcional): sirve para estimar cuánto aguanta la estructura -->
           <fieldset class="ficha-form">
             <legend>Ficha técnica (opcional)</legend>
-            <div class="fila-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <select name="material" [(ngModel)]="form.material" aria-label="Material principal" style="padding: 8px; border-radius: 4px;">
-                <option value="">Material…</option>
-                @for (m of materiales; track m) { <option [value]="m">{{ m }}</option> }
-              </select>
-              <input type="number" name="altura_m" step="any" min="0" [(ngModel)]="form.altura_m" placeholder="Altura (m)" aria-label="Altura en metros" style="padding: 8px; border-radius: 4px;">
-              <input type="number" name="anio" step="1" [(ngModel)]="form.anio_construccion" placeholder="Año de construcción" aria-label="Año de construcción" style="padding: 8px; border-radius: 4px;">
-              <select name="conservacion" [(ngModel)]="form.estado_conservacion" aria-label="Estado de conservación" style="padding: 8px; border-radius: 4px;">
-                <option value="">Conservación…</option>
-                @for (c of estadosConservacion; track c) { <option [value]="c">{{ c }}</option> }
-              </select>
-              <input type="number" name="viento_diseno" step="1" min="1" [(ngModel)]="form.viento_diseno_kmh" placeholder="Viento de diseño (km/h)" aria-label="Viento de diseño en kilómetros por hora" style="padding: 8px; border-radius: 4px;">
+            <div class="grid-form">
+              <label class="campo-f"><span>Material principal</span>
+                <select name="material" [(ngModel)]="form.material">
+                  <option value="">Sin especificar</option>
+                  @for (m of materiales; track m) { <option [value]="m">{{ m }}</option> }
+                </select>
+              </label>
+              <label class="campo-f"><span>Altura (m)</span>
+                <input type="number" name="altura_m" step="any" min="0" [(ngModel)]="form.altura_m" placeholder="Ej. 42">
+              </label>
+              <label class="campo-f"><span>Año de construcción</span>
+                <input type="number" name="anio" step="1" [(ngModel)]="form.anio_construccion" placeholder="Ej. 2009">
+              </label>
+              <label class="campo-f"><span>Estado de conservación</span>
+                <select name="conservacion" [(ngModel)]="form.estado_conservacion">
+                  <option value="">Sin especificar</option>
+                  @for (c of estadosConservacion; track c) { <option [value]="c">{{ c }}</option> }
+                </select>
+              </label>
+              <label class="campo-f"><span>Viento de diseño (km/h)</span>
+                <input type="number" name="viento_diseno" step="1" min="1" [(ngModel)]="form.viento_diseno_kmh" placeholder="Ej. 150">
+              </label>
             </div>
             <textarea name="descripcion" rows="3" maxlength="1000" [(ngModel)]="form.descripcion_tecnica"
                       placeholder="Notas técnicas: cimentación, uso, refuerzos, reparaciones previas…"

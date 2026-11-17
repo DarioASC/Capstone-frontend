@@ -1,12 +1,10 @@
 
-/* ---------- Botón "Nueva estructura" ---------- */
 .btn-nuevo {
   padding: 10px 16px; background: #4caf50; color: white; border: none; border-radius: 6px;
   font-weight: 600; cursor: pointer; font-family: inherit;
   &:hover { background: #43a047; }
 }
 
-/* ---------- Ventana emergente (crear / editar) ---------- */
 dialog.modal {
   box-sizing: border-box;
   width: min(760px, calc(100% - 24px));
@@ -33,7 +31,6 @@ dialog.modal {
   .btn-guardar:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
-/* Celular: la ventana ocupa toda la pantalla y los botones, todo el ancho. */
 @media (max-width: 600px) {
   dialog.modal {
     width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0;
@@ -42,8 +39,6 @@ dialog.modal {
   .acciones-modal { flex-direction: column-reverse; button { min-height: 46px; } }
 }
 
-
-/* ---------- Colores del estado de riesgo ---------- */
 /* Verde = sin riesgo · amarillo = precaución · rojo = peligro · naranja = "En Riesgo" (automático) */
 .sel-estado, .sel-estado option { font-weight: 600; }
 .sel-estado[data-estado="sin"],        .sel-estado option[value="Sin Riesgo"]  { background: #16a34a; color: #fff; }
@@ -60,8 +55,6 @@ dialog.modal {
 .badge-estado[data-estado="peligro"]    { background: #dc2626; color: #fff; }
 .badge-estado[data-estado="enriesgo"]   { background: #ea580c; color: #fff; }
 
-
-/* ---------- Ficha técnica (en el formulario) ---------- */
 .ficha-form {
   border: 1px solid #475569; border-radius: 8px; margin: 0 0 14px; padding: 10px 12px;
   legend { padding: 0 6px; color: #cbd5e1; font-size: 0.9rem; }
@@ -71,7 +64,6 @@ dialog.modal {
   border: 1px solid #475569; background: #0f172a; color: white; font-family: inherit; resize: vertical;
 }
 
-/* ---------- Ventana "Ficha y observaciones" ---------- */
 dialog.modal-detalle { width: min(820px, calc(100% - 24px)); }
 .resumen-detalle { color: #94a3b8; margin: 0 0 8px; }
 dialog.modal-detalle h4 { margin: 18px 0 8px; color: #e2e8f0; }
@@ -104,4 +96,36 @@ dialog.modal-detalle h4 { margin: 18px 0 8px; color: #e2e8f0; }
 @media (max-width: 600px) {
   .obs-pie { flex-direction: column; align-items: stretch; gap: 8px; .btn-guardar { min-height: 46px; } }
   .obs-cabecera time { margin-left: 0; flex-basis: 100%; }
+}
+
+/* Pantalla de estructuras: barra de herramientas, tabla y formulario */
+.pagina-estructuras { padding: 20px; color: white; }
+.aviso-ok { color: #4caf50; font-weight: bold; min-height: 1.2em; margin: 8px 0; }
+.aviso-error { color: #f87171; font-weight: bold; margin: 8px 0; }
+.barra-herramientas { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin: 4px 0 14px; }
+.filtros {
+  display: flex; gap: 10px; flex-wrap: wrap; flex: 1 1 360px;
+  input[type="search"], select { padding: 9px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.92rem; }
+  input[type="search"] { flex: 1 1 260px; min-width: 200px; max-width: 420px; }
+}
+.acciones-barra { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.etiqueta-grupo { font-size: 0.78rem; color: #94a3b8; padding: 0 10px; align-self: center; white-space: nowrap; }
+.tabla-wrap { overflow-x: auto; border: 1px solid #334155; border-radius: 10px; background: rgba(30, 30, 30, 0.92); }
+table.tabla-estructuras {
+  width: 100%; border-collapse: collapse; text-align: left;
+  thead { background: #1e293b; }
+  th { padding: 12px 14px; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; font-weight: 600; white-space: nowrap; }
+  td { padding: 12px 14px; border-top: 1px solid #2f3b4f; vertical-align: middle; }
+  tbody tr:hover { background: rgba(59, 130, 246, 0.08); }
+  .celda-nombre { font-weight: 600; }
+  .celda-coord { font-variant-numeric: tabular-nums; color: #cbd5e1; white-space: nowrap; }
+  td.vacio { text-align: center; padding: 24px; color: #94a3b8; }
+  .fila-mapa td { background: #151515; }
+  .fila-mapa:hover { background: transparent; }
+}
+.acciones-fila { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (min-width: 601px) { table.tabla-estructuras .celda-acciones { width: 1%; white-space: nowrap; } }
+@media (max-width: 600px) {
+  .pagina-estructuras { padding: 8px 0; }
+  .filtros input[type="search"] { max-width: none; }
 }

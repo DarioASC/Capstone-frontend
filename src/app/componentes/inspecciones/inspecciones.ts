@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { from, of, concatMap, map, catchError } from 'rxjs';
 import { AuthService } from '../../servicios/auth.service';
 import { EstructuraService, Estructura } from '../../servicios/estructura.service';
 import {
@@ -9,7 +10,11 @@ import {
 } from '../../servicios/inspeccion.service';
 
 const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
-const TAMANO_MAXIMO = 10 * 1024 * 1024; // 10 MB (el backend aplica el mismo límite)
+const TAMANO_MAXIMO = 10 * 1024 * 1024; // 10 MB por foto (el backend aplica el mismo límite)
+// Cada foto crea su propia inspección y se analiza con IA: se limita el lote para no saturar la cuota de Gemini.
+const MAX_FOTOS_POR_ENVIO = 10;
+
+interface FotoElegida { archivo: File; url: string }
 const ROLES_QUE_SUBEN = ['inspector', 'admin'];
 const ROLES_QUE_VALIDAN = ['supervisor', 'admin']; // RF11: el inspector no valida su propio trabajo
 
@@ -56,8 +61,10 @@ export class InspeccionesComponent implements OnInit, OnDestroy {
 
   // --- Formulario de subida (RF03) ---
   estructuraSubida: number | null = null;
-  fotoElegida = signal<File | null>(null);
-  vistaPrevia = signal<string | null>(null);
+  readonly maxFotos = MAX_FOTOS_POR_ENVIO;
+  // Varias fotos a la vez: cada una con su vista previa. Elegir más archivos las AGREGA (no reemplaza).
+  fotosElegidas = signal<FotoElegida[]>([]);
+  progresoSubida = signal<{ hechas: number; total: number } | null>(null);
 
   // --- Filtros del historial (RF10) ---
   filtros: FiltrosInspeccion = this.filtrosVacios();
@@ -90,8 +97,7 @@ export class InspeccionesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     // Liberamos la memoria de las URL locales (vista previa y fotos descargadas).
-    const previa = this.vistaPrevia();
-    if (previa) URL.revokeObjectURL(previa);
+    this.fotosElegidas().forEach(f => URL.revokeObjectURL(f.url));
     Object.values(this.fotos()).forEach(url => URL.revokeObjectURL(url));
   }
 
@@ -124,68 +130,90 @@ export class InspeccionesComponent implements OnInit, OnDestroy {
     return this.ESTADOS.find(e => e.valor === valor)?.texto ?? valor;
   }
 
-  // ---------- Subida de foto ----------
+  // ---------- Subida de fotos (una o varias) ----------
 
-  alElegirArchivo(evento: Event) {
+  alElegirArchivos(evento: Event) {
     const input = evento.target as HTMLInputElement;
-    const archivo = input.files?.[0] ?? null;
+    const elegidos = Array.from(input.files ?? []);
+    input.value = ''; // permite volver a elegir el mismo archivo después de quitarlo
     this.error.set('');
-    this.limpiarVistaPrevia();
+    if (elegidos.length === 0) return;
 
-    if (!archivo) {
-      this.fotoElegida.set(null);
-      return;
+    const actuales = this.fotosElegidas();
+    const nuevas: FotoElegida[] = [];
+    const problemas: string[] = [];
+    for (const archivo of elegidos) {
+      const repetida = [...actuales, ...nuevas].some(f =>
+        f.archivo.name === archivo.name && f.archivo.size === archivo.size && f.archivo.lastModified === archivo.lastModified);
+      if (repetida) continue;
+      if (!TIPOS_PERMITIDOS.includes(archivo.type)) { problemas.push(`"${archivo.name}" no es JPG, PNG ni WebP`); continue; }
+      if (archivo.size > TAMANO_MAXIMO) { problemas.push(`"${archivo.name}" supera los 10 MB`); continue; }
+      if (actuales.length + nuevas.length >= MAX_FOTOS_POR_ENVIO) {
+        problemas.push(`solo se pueden subir ${MAX_FOTOS_POR_ENVIO} fotos por envío`);
+        break;
+      }
+      nuevas.push({ archivo, url: URL.createObjectURL(archivo) });
     }
-    if (!TIPOS_PERMITIDOS.includes(archivo.type)) {
-      this.fotoElegida.set(null);
-      input.value = '';
-      this.error.set('El archivo debe ser una imagen JPG, PNG o WebP.');
-      return;
-    }
-    if (archivo.size > TAMANO_MAXIMO) {
-      this.fotoElegida.set(null);
-      input.value = '';
-      this.error.set('La foto supera el máximo de 10 MB.');
-      return;
-    }
-    this.fotoElegida.set(archivo);
-    this.vistaPrevia.set(URL.createObjectURL(archivo));
+    if (nuevas.length) this.fotosElegidas.set([...actuales, ...nuevas]);
+    if (problemas.length) this.error.set(`No se agregaron algunas fotos: ${problemas.join('; ')}.`);
   }
 
-  private limpiarVistaPrevia() {
-    const previa = this.vistaPrevia();
-    if (previa) URL.revokeObjectURL(previa);
-    this.vistaPrevia.set(null);
+  quitarFoto(foto: FotoElegida) {
+    URL.revokeObjectURL(foto.url);
+    this.fotosElegidas.update(lista => lista.filter(f => f !== foto));
   }
 
   get puedeEnviar(): boolean {
-    return this.estructuraSubida !== null && this.fotoElegida() !== null && !this.subiendo();
+    return this.estructuraSubida !== null && this.fotosElegidas().length > 0 && !this.subiendo();
   }
 
   subir() {
-    const foto = this.fotoElegida();
-    if (!this.puedeEnviar || this.estructuraSubida === null || !foto) return;
+    const estructuraId = this.estructuraSubida;
+    const fotos = this.fotosElegidas();
+    if (!this.puedeEnviar || estructuraId === null) return;
     this.mensaje.set('');
     this.error.set('');
     this.subiendo.set(true);
+    this.progresoSubida.set({ hechas: 0, total: fotos.length });
 
-    this.inspeccionService.crear(this.estructuraSubida, foto).subscribe({
-      next: (insp) => {
-        this.subiendo.set(false);
-        this.mensaje.set(`Inspección #${insp.id} registrada en "${insp.estructura?.nombre}". Queda pendiente de análisis.`);
-        this.estructuraSubida = null;
-        this.fotoElegida.set(null);
-        this.limpiarVistaPrevia();
-        if (this.inputFoto) this.inputFoto.nativeElement.value = '';
-        this.cargar(1);
+    const fallidas: { foto: FotoElegida; motivo: string }[] = [];
+    let correctas = 0;
+    // Una por una (no en paralelo): cada foto crea su propia inspección y se encola para el análisis de IA.
+    from(fotos).pipe(
+      concatMap(foto => this.inspeccionService.crear(estructuraId, foto.archivo).pipe(
+        map(() => ({ foto, motivo: '' })),
+        catchError(err => of({
+          foto,
+          motivo: err?.status === 413 ? 'supera el máximo de 10 MB' : this.textoError(err, 'no se pudo registrar')
+        }))
+      ))
+    ).subscribe({
+      next: r => {
+        if (r.motivo) fallidas.push({ foto: r.foto, motivo: r.motivo }); else correctas++;
+        this.progresoSubida.set({ hechas: correctas + fallidas.length, total: fotos.length });
       },
-      error: (err) => {
+      complete: () => {
         this.subiendo.set(false);
-        this.error.set(
-          err?.status === 413
-            ? 'La foto supera el máximo de 10 MB.'
-            : this.textoError(err, 'No se pudo registrar la inspección.')
-        );
+        this.progresoSubida.set(null);
+        const nombre = this.estructuras().find(e => e.id === estructuraId)?.nombre ?? 'la estructura';
+        // Las que se subieron bien salen de la lista; las que fallaron quedan para poder reintentar.
+        const falladas = new Set(fallidas.map(f => f.foto));
+        fotos.filter(f => !falladas.has(f)).forEach(f => URL.revokeObjectURL(f.url));
+        this.fotosElegidas.set(fotos.filter(f => falladas.has(f)));
+
+        if (correctas > 0) {
+          this.mensaje.set(correctas === 1
+            ? `Inspección registrada en "${nombre}". Queda pendiente de análisis.`
+            : `${correctas} inspecciones registradas en "${nombre}". Quedan pendientes de análisis.`);
+          this.cargar(1);
+        }
+        if (fallidas.length > 0) {
+          this.error.set(`No se pudieron subir ${fallidas.length} foto(s): `
+            + fallidas.map(f => `${f.foto.archivo.name} (${f.motivo})`).join('; ')
+            + '. Siguen en la lista para reintentar.');
+        } else {
+          this.estructuraSubida = null;
+        }
       }
     });
   }

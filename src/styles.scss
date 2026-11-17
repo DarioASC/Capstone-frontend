@@ -34,11 +34,26 @@ textarea:focus-visible,
 .skip-link:focus {
   top: 0;
 }
+/* --- Tipografía única para toda la app ---
+   Antes solo el menú y algunos botones tenían fuente propia; el resto (títulos, tablas, textos)
+   caía en la serif por defecto del navegador y se veía mezclado. Ahora todo hereda de aquí. */
+:root {
+  --fuente-srife: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  /* Controles nativos (fecha, archivo, listas desplegables, barras de scroll) en modo oscuro,
+     para que combinen con el fondo y no aparezcan blancos. */
+  color-scheme: dark;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
 /* Imagen de fondo global fijada para el sitio */
 html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  font-family: var(--fuente-srife);
   background: #0b1320 url('/fondo-dashboard.jpg') no-repeat center center fixed !important;
   background-size: cover !important;
   color: #ffffff;
@@ -117,4 +132,29 @@ img, svg, video { max-width: 100%; height: auto; }
   table.tabla-cards td.acciones .btn, table.tabla-cards td[data-label="Acciones"] button { min-height: 40px; margin: 2px !important; }
   /* Filas especiales (vacío, foto, mapa, validación): sin título, a ancho completo. */
   table.tabla-cards td:not([data-label]) { display: block; text-align: center; }
+}
+
+/* Botones agrupados para las acciones de una fila o de una barra (reutilizables en cualquier tabla) */
+.grupo-acciones {
+  display: inline-flex; align-items: stretch; overflow: hidden; border: 1px solid #475569; border-radius: 8px; background: rgba(15, 23, 42, 0.6);
+  .btn-accion + .btn-accion { border-left: 1px solid #475569; }
+}
+.btn-accion {
+  background: transparent; color: #e2e8f0; border: 0; padding: 7px 12px; cursor: pointer; font-size: 0.85rem; font-weight: 500; white-space: nowrap;
+  &:hover:not(:disabled) { background: #1e3a8a; color: #fff; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+.btn-icono { padding: 7px 10px; }
+.btn-peligro:hover:not(:disabled) { background: #b91c1c; }
+
+/* Formulario con etiquetas visibles encima de cada campo (reutilizable) */
+.grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.campo-f {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.82rem; color: #cbd5e1;
+  input, select { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; }
+}
+.campo-ancho { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .campo-f input, .campo-f select { font-size: 16px; min-height: 44px; }
+  .grupo-acciones .btn-accion { min-height: 40px; }
 }
