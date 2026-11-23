@@ -18,6 +18,7 @@ test.describe('Administrador', () => {
     for (const ruta of [...SOLO_ADMIN, '/estructuras', '/inspecciones', '/perfil']) {
       await page.goto(ruta);
       await expect(page, `ruta ${ruta}`).toHaveURL(new RegExp(ruta));
+      await page.waitForLoadState('networkidle');
     }
   });
 
