@@ -31,7 +31,7 @@
       <p style="color: #94a3b8; margin-bottom: 25px;">Te enviaremos un enlace para crear una nueva contraseña.</p>
 
       <form (ngSubmit)="enviarRecuperacion()">
-        <input type="email" [(ngModel)]="emailRecuperar" name="emailRecuperar" placeholder="Correo electrónico" aria-label="Correo electrónico" required>
+        <input type="email" [(ngModel)]="emailRecuperar" name="emailRecuperar" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email" required>
         <button type="submit" class="btn-principal" [disabled]="!emailRecuperar.trim() || enviandoRecuperacion()">
           {{ enviandoRecuperacion() ? 'Enviando…' : 'Enviar enlace' }}
         </button>
@@ -40,7 +40,7 @@
       <p role="status" style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje() }}</p>
 
       <p class="toggle-text">
-        <a href="#" (click)="cancelarRecuperar(); $event.preventDefault()">← Volver a iniciar sesión</a>
+        <a href="#" role="button" (click)="cancelarRecuperar(); $event.preventDefault()">← Volver a iniciar sesión</a>
       </p>
     } @else {
 
@@ -50,6 +50,7 @@
           type="button" 
           class="tab-btn" 
           [class.active]="!modoRegistro" 
+          [attr.aria-pressed]="!modoRegistro" 
           (click)="seleccionarModo(false)">
           INICIAR SESIÓN
         </button>
@@ -57,6 +58,7 @@
           type="button" 
           class="tab-btn" 
           [class.active]="modoRegistro" 
+          [attr.aria-pressed]="modoRegistro" 
           (click)="seleccionarModo(true)">
           REGISTRARSE
         </button>
@@ -67,11 +69,11 @@
       <form (ngSubmit)="enviar()">
         
         @if (modoRegistro) {
-          <input type="text" [(ngModel)]="usuario.nombre" name="nombre" placeholder="Nombre completo" aria-label="Nombre completo" required>
+          <input type="text" [(ngModel)]="usuario.nombre" name="nombre" placeholder="Nombre completo" aria-label="Nombre completo" autocomplete="name" required>
         }
         
-        <input type="email" [(ngModel)]="usuario.email" name="email" placeholder="Correo electrónico" aria-label="Correo electrónico" required>
-        <input type="password" [(ngModel)]="usuario.password" name="password" placeholder="Contraseña" aria-label="Contraseña" required>
+        <input type="email" [(ngModel)]="usuario.email" name="email" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email" required>
+        <input type="password" [(ngModel)]="usuario.password" name="password" placeholder="Contraseña" aria-label="Contraseña" [attr.autocomplete]="modoRegistro ? 'new-password' : 'current-password'" required>
         
         @if (modoRegistro) {
           <div class="legal-box">
@@ -87,11 +89,11 @@
         </button>
       </form>
 
-      <p style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje() }}</p>
+      <p role="status" style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje() }}</p>
 
       @if (!modoRegistro) {
         <p class="toggle-text">
-          <a href="#" (click)="mostrarRecuperar(); $event.preventDefault()">¿Olvidaste tu contraseña?</a>
+          <a href="#" role="button" (click)="mostrarRecuperar(); $event.preventDefault()">¿Olvidaste tu contraseña?</a>
         </p>
       }
 
