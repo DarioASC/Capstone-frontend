@@ -12,7 +12,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #3b82f6;
+  outline: 3px solid var(--azul);
   outline-offset: 2px;
 }
 
@@ -22,7 +22,7 @@ textarea:focus-visible,
   position: absolute;
   top: -40px;
   left: 0;
-  background: #3b82f6;
+  background: var(--azul);
   color: white;
   padding: 10px 16px;
   z-index: 2000;
@@ -42,6 +42,15 @@ textarea:focus-visible,
   /* Controles nativos (fecha, archivo, listas desplegables, barras de scroll) en modo oscuro,
      para que combinen con el fondo y no aparezcan blancos. */
   color-scheme: dark;
+
+  /* Colores que se repetían decenas de veces; ahora se cambian en un solo lugar. */
+  --texto-suave: #94a3b8;
+  --texto-claro: #cbd5e1;
+  --borde: #475569;
+  --fondo-campo: #0f172a;
+  --azul: #3b82f6;
+  --verde: #4caf50;
+  --error: #f87171;
 }
 
 button, input, select, textarea {
@@ -124,7 +133,7 @@ img, svg, video { max-width: 100%; height: auto; }
   table.tabla-cards td > * { white-space: nowrap; margin-left: auto; }
   table.tabla-cards td[data-label]::before {
     content: attr(data-label); flex: 0 0 38%; text-align: left;
-    font-size: 0.8rem; font-weight: 600; color: #94a3b8;
+    font-size: 0.8rem; font-weight: 600; color: var(--texto-suave);
   }
   table.tabla-cards td.acciones, table.tabla-cards td[data-label="Acciones"] {
     flex-wrap: wrap; justify-content: flex-end; white-space: normal !important;
@@ -136,8 +145,8 @@ img, svg, video { max-width: 100%; height: auto; }
 
 /* Botones agrupados para las acciones de una fila o de una barra (reutilizables en cualquier tabla) */
 .grupo-acciones {
-  display: inline-flex; align-items: stretch; overflow: hidden; border: 1px solid #475569; border-radius: 8px; background: rgba(15, 23, 42, 0.6);
-  .btn-accion + .btn-accion { border-left: 1px solid #475569; }
+  display: inline-flex; align-items: stretch; overflow: hidden; border: 1px solid var(--borde); border-radius: 8px; background: rgba(15, 23, 42, 0.6);
+  .btn-accion + .btn-accion { border-left: 1px solid var(--borde); }
 }
 .btn-accion {
   background: transparent; color: #e2e8f0; border: 0; padding: 7px 12px; cursor: pointer; font-size: 0.85rem; font-weight: 500; white-space: nowrap;
@@ -150,11 +159,24 @@ img, svg, video { max-width: 100%; height: auto; }
 /* Formulario con etiquetas visibles encima de cada campo (reutilizable) */
 .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .campo-f {
-  display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.82rem; color: #cbd5e1;
-  input, select { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; }
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.82rem; color: var(--texto-claro);
+  input, select { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; border: 1px solid var(--borde); background: var(--fondo-campo); color: #fff; font-size: 0.95rem; }
 }
 .campo-ancho { grid-column: 1 / -1; }
 @media (max-width: 600px) {
   .campo-f input, .campo-f select { font-size: 16px; min-height: 44px; }
   .grupo-acciones .btn-accion { min-height: 40px; }
 }
+
+/* Utilidades de texto y espaciado (reemplazan estilos en línea de login y restablecer contraseña) */
+.texto-suave { color: var(--texto-suave); }
+.texto-ok { color: var(--verde); font-weight: bold; }
+.texto-error { color: var(--error); font-weight: bold; }
+.aviso-corto { color: var(--error); margin: 5px 0 0; }
+.ayuda-campo { color: var(--texto-suave); display: block; margin-top: 5px; }
+.mt-10 { margin-top: 10px; }
+.mt-15 { margin-top: 15px; }
+.mb-15 { margin-bottom: 15px; }
+.mb-25 { margin-bottom: 25px; }
+.bloque { display: block; }
+/* BM */

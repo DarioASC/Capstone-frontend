@@ -209,7 +209,7 @@
       box-sizing: border-box;
 
       &.btn-blue {
-        background-color: #3b82f6;
+        background-color: var(--azul);
         color: #ffffff;
         border: none;
         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);

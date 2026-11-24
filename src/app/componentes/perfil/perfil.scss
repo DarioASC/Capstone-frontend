@@ -1,21 +1,21 @@
 .perfil { color: white; padding: 20px; max-width: 760px; }
 h2 { margin-top: 0; }
-.aviso.error { color: #f87171; font-weight: bold; }
+.aviso.error { color: var(--error); font-weight: bold; }
 
 .tarjeta { background: #2a2a2a; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
 .tarjeta h3 { margin: 0 0 4px; }
 
 .cabecera { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
 .avatar {
-  width: 64px; height: 64px; border-radius: 50%; background: #3b82f6; color: white;
+  width: 64px; height: 64px; border-radius: 50%; background: var(--azul); color: white;
   font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center;
 }
-.correo { margin: 0; color: #94a3b8; }
+.correo { margin: 0; color: var(--texto-suave); }
 
 .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 0; }
-.datos dt { font-size: 0.8rem; color: #94a3b8; }
+.datos dt { font-size: 0.8rem; color: var(--texto-suave); }
 .datos dd { margin: 2px 0 0; font-weight: 600; }
 
 .legal { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 8px; }
 .legal input { margin-top: 4px; width: 18px; height: 18px; }
-.ayuda { color: #94a3b8; font-size: 0.85rem; margin: 0; }
+.ayuda { color: var(--texto-suave); font-size: 0.85rem; margin: 0; }
