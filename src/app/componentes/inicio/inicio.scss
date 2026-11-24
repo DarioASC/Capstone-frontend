@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap');
-
 /* Contenedor transparente de toda la vista */
 .main-dashboard-wrapper {
   padding: 1.5rem;
@@ -8,7 +6,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--fuente-srife);
   color: #ffffff;
   box-sizing: border-box;
 }
