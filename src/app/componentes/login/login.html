@@ -10,7 +10,7 @@
     @if (esperandoConsentimientoGoogle()) {
       <!-- CHECKLIST DE TÉRMINOS PARA GOOGLE -->
       <h2>Un último paso</h2>
-      <p style="color: #94a3b8; margin-bottom: 25px;">Antes de continuar, necesitamos tu autorización.</p>
+      <p class="texto-suave mb-25">Antes de continuar, necesitamos tu autorización.</p>
 
       <div class="legal-box">
         <input type="checkbox" id="terminos-google" [(ngModel)]="usuario.acepta_terminos" name="terminos-google">
@@ -22,13 +22,13 @@
       <button type="button" class="btn-principal" [disabled]="!usuario.acepta_terminos" (click)="aceptarTerminosGoogle()">
         Aceptar y continuar
       </button>
-      <button type="button" class="btn-google" style="margin-top: 10px;" (click)="cancelarConsentimientoGoogle()">
+      <button type="button" class="btn-google mt-10" (click)="cancelarConsentimientoGoogle()">
         Cancelar
       </button>
     } @else if (modoRecuperar()) {
       <!-- RECUPERAR CONTRASEÑA -->
       <h2>Recuperar contraseña</h2>
-      <p style="color: #94a3b8; margin-bottom: 25px;">Te enviaremos un enlace para crear una nueva contraseña.</p>
+      <p class="texto-suave mb-25">Te enviaremos un enlace para crear una nueva contraseña.</p>
 
       <form (ngSubmit)="enviarRecuperacion()">
         <input type="email" [(ngModel)]="emailRecuperar" name="emailRecuperar" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email" required>
@@ -37,7 +37,7 @@
         </button>
       </form>
 
-      <p role="status" style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje() }}</p>
+      <p role="status" class="texto-ok mt-15">{{ mensaje() }}</p>
 
       <p class="toggle-text">
         <a href="#" role="button" (click)="cancelarRecuperar(); $event.preventDefault()">← Volver a iniciar sesión</a>
@@ -89,7 +89,7 @@
         </button>
       </form>
 
-      <p role="status" style="color: #4CAF50; margin-top: 15px; font-weight: bold;">{{ mensaje() }}</p>
+      <p role="status" class="texto-ok mt-15">{{ mensaje() }}</p>
 
       @if (!modoRegistro) {
         <p class="toggle-text">

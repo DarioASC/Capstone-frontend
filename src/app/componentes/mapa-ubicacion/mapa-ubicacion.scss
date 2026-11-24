@@ -2,7 +2,7 @@
   width: 100%;
   height: 220px;
   border-radius: 6px;
-  border: 1px solid #475569;
+  border: 1px solid var(--borde);
   // Leaflet trae su propio z-index para los controles de zoom; con esto se
   // asegura de que no queden tapados por otros elementos de la pantalla.
   z-index: 0;
