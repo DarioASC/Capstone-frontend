@@ -1,4 +1,5 @@
-// URL base del backend. TODAS las llamadas HTTP la usan: cuando el sistema se publique
-// detrás del API Gateway (Azure API Management), este es el único lugar que se cambia,
-// por ejemplo: 'https://srife-apim-dasc.azure-api.net'.
-export const API_URL = 'http://localhost:3000';
+import { isDevMode } from '@angular/core';
+
+// En desarrollo (ng serve) se usa el backend local; en producción, /api,
+// que Vercel reenvía al backend (ver vercel.json).
+export const API_URL = isDevMode() ? 'http://localhost:3000' : '/api';
