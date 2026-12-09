@@ -66,14 +66,36 @@
 
       <h2>{{ modoRegistro ? 'Crear Cuenta' : 'Iniciar Sesión' }}</h2>
 
-      <form (ngSubmit)="enviar()">
+      <form (ngSubmit)="enviar()" novalidate>
         
         @if (modoRegistro) {
-          <input type="text" [(ngModel)]="usuario.nombre" name="nombre" placeholder="Nombre completo" aria-label="Nombre completo" autocomplete="name" required>
+          <input type="text" [(ngModel)]="usuario.nombre" name="nombre" placeholder="Nombre completo" aria-label="Nombre completo" autocomplete="name" maxlength="100" required
+                 (blur)="tocar('nombre')" [attr.aria-invalid]="verError('nombre') ? 'true' : null" [attr.aria-describedby]="verError('nombre') ? 'err-nombre' : null">
+          @if (verError('nombre'); as e) { <p class="campo-error" id="err-nombre" role="alert">{{ e }}</p> }
         }
         
-        <input type="email" [(ngModel)]="usuario.email" name="email" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email" required>
-        <input type="password" [(ngModel)]="usuario.password" name="password" placeholder="Contraseña" aria-label="Contraseña" [attr.autocomplete]="modoRegistro ? 'new-password' : 'current-password'" required>
+        <input type="email" [(ngModel)]="usuario.email" name="email" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email" maxlength="254" required
+               (blur)="tocar('email')" [attr.aria-invalid]="verError('email') ? 'true' : null" [attr.aria-describedby]="verError('email') ? 'err-email' : null">
+        @if (verError('email'); as e) { <p class="campo-error" id="err-email" role="alert">{{ e }}</p> }
+
+        <div class="campo-password">
+          <input [type]="mostrarPassword() ? 'text' : 'password'" [(ngModel)]="usuario.password" name="password" placeholder="Contraseña" aria-label="Contraseña" [attr.autocomplete]="modoRegistro ? 'new-password' : 'current-password'" [attr.maxlength]="modoRegistro ? 72 : 128" required
+                 (blur)="tocar('password')" [attr.aria-invalid]="verError('password') ? 'true' : null" [attr.aria-describedby]="modoRegistro ? 'reglas-password' : (verError('password') ? 'err-password' : null)">
+          <button type="button" class="ver-password" (click)="mostrarPassword.set(!mostrarPassword())" [attr.aria-pressed]="mostrarPassword()" [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+            {{ mostrarPassword() ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
+        @if (modoRegistro) {
+          <ul class="reglas-password" id="reglas-password" aria-label="Requisitos de la contraseña">
+            @for (r of reglasPassword(); track r.texto) {
+              <li [class.cumple]="r.ok">{{ r.ok ? '✓' : '○' }} {{ r.texto }}</li>
+            }
+          </ul>
+        } @else {
+          @if (verError('password'); as e) {
+            <p class="campo-error" id="err-password" role="alert">{{ e }}</p>
+          }
+        }
         
         @if (modoRegistro) {
           <div class="legal-box">
@@ -84,12 +106,12 @@
           </div>
         }
         
-        <button type="submit" class="btn-principal" [disabled]="modoRegistro && !usuario.acepta_terminos">
-          {{ modoRegistro ? 'Registrarse' : 'Entrar' }}
+        <button type="submit" class="btn-principal" [disabled]="(modoRegistro && !usuario.acepta_terminos) || enviando()">
+          {{ enviando() ? (modoRegistro ? 'Registrando…' : 'Entrando…') : (modoRegistro ? 'Registrarse' : 'Entrar') }}
         </button>
       </form>
 
-      <p role="status" class="texto-ok mt-15">{{ mensaje() }}</p>
+      <p [attr.role]="mensajeEsError() ? 'alert' : 'status'" [class]="mensajeEsError() ? 'texto-error mt-15' : 'texto-ok mt-15'">{{ mensaje() }}</p>
 
       @if (!modoRegistro) {
         <p class="toggle-text">
