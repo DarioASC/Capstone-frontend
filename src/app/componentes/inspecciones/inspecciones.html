@@ -59,6 +59,9 @@
   <!-- FILTROS DEL HISTORIAL -->
   <form class="panel" (ngSubmit)="aplicarFiltros()">
     <h3>Historial de inspecciones</h3>
+    @if (actualizandoSolo()) {
+      <p class="aviso-actualizando" role="status">Hay análisis en curso: el estado se actualiza solo.</p>
+    }
     <div class="campos">
       <div class="campo">
         <label for="f-desde">Desde</label>

@@ -13,6 +13,9 @@ const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
 const TAMANO_MAXIMO = 10 * 1024 * 1024; // 10 MB por foto (el backend aplica el mismo límite)
 // Cada foto crea su propia inspección y se analiza con IA: se limita el lote para no saturar la cuota de Gemini.
 const MAX_FOTOS_POR_ENVIO = 10;
+// Mientras haya inspecciones pendientes o procesando, el historial se actualiza solo cada pocos segundos.
+const INTERVALO_ACTUALIZACION_MS = 3000;
+const MAX_ACTUALIZACIONES = 100; // ~5 minutos: si algo quedó trabado, se deja de consultar
 
 interface FotoElegida { archivo: File; url: string }
 const ROLES_QUE_SUBEN = ['inspector', 'admin'];
@@ -55,6 +58,8 @@ export class InspeccionesComponent implements OnInit, OnDestroy {
   inspectores = signal<InspectorResumen[]>([]);
   resultado = signal<ResultadoInspecciones>({ datos: [], total: 0, pagina: 1, limite: 10, total_paginas: 1 });
   cargando = signal(true);
+  // true mientras el historial se refresca solo porque hay análisis en curso.
+  actualizandoSolo = signal(false);
   subiendo = signal(false);
   mensaje = signal('');
   error = signal('');
@@ -68,6 +73,11 @@ export class InspeccionesComponent implements OnInit, OnDestroy {
 
   // --- Filtros del historial (RF10) ---
   filtros: FiltrosInspeccion = this.filtrosVacios();
+  // Filtros que realmente se aplicaron en la última búsqueda (los del formulario pueden estar a medio editar).
+  private filtrosAplicados: FiltrosInspeccion = this.filtrosVacios();
+  private temporizador: ReturnType<typeof setInterval> | null = null;
+  private consultando = false;
+  private actualizaciones = 0;
 
   // --- Fotos del historial: se piden bajo demanda y se guardan como URL local ---
   fotos = signal<Record<number, string>>({});
@@ -96,6 +106,7 @@ export class InspeccionesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.detenerActualizacion();
     // Liberamos la memoria de las URL locales (vista previa y fotos descargadas).
     this.fotosElegidas().forEach(f => URL.revokeObjectURL(f.url));
     Object.values(this.fotos()).forEach(url => URL.revokeObjectURL(url));
@@ -220,12 +231,58 @@ export class InspeccionesComponent implements OnInit, OnDestroy {
 
   // ---------- Historial ----------
 
+  // ---------- Actualización automática del estado ----------
+  // El análisis de IA ocurre en segundo plano: la inspección nace PENDIENTE y pasa a PROCESANDO y
+  // COMPLETADO (o ERROR) sin que la persona haga nada. Mientras haya filas en curso, se consulta el
+  // mismo listado cada pocos segundos y se reemplaza sin parpadeo; al terminar todas, se detiene.
+
+  private hayEnCurso(): boolean {
+    return this.resultado().datos.some(i =>
+      i.estado_procesamiento === 'PENDIENTE' || i.estado_procesamiento === 'PROCESANDO');
+  }
+
+  private programarActualizacion() {
+    if (this.temporizador !== null || !this.hayEnCurso()) {
+      if (!this.hayEnCurso()) this.detenerActualizacion();
+      return;
+    }
+    this.actualizandoSolo.set(true);
+    this.temporizador = setInterval(() => this.actualizarEnSegundoPlano(), INTERVALO_ACTUALIZACION_MS);
+  }
+
+  private detenerActualizacion() {
+    if (this.temporizador !== null) clearInterval(this.temporizador);
+    this.temporizador = null;
+    this.actualizandoSolo.set(false);
+  }
+
+  private actualizarEnSegundoPlano() {
+    // Con la pestaña oculta no se consulta (se retoma al volver); y nunca dos consultas a la vez.
+    if (this.consultando || (typeof document !== 'undefined' && document.hidden)) return;
+    if (!this.hayEnCurso() || ++this.actualizaciones > MAX_ACTUALIZACIONES) {
+      this.detenerActualizacion();
+      return;
+    }
+    this.consultando = true;
+    this.inspeccionService.listar(this.filtrosAplicados, this.resultado().pagina).subscribe({
+      next: (res) => {
+        this.consultando = false;
+        this.resultado.set(res);
+        if (!this.hayEnCurso()) this.detenerActualizacion();
+      },
+      error: () => { this.consultando = false; } // un fallo puntual no interrumpe: se reintenta en el siguiente ciclo
+    });
+  }
+
   cargar(pagina: number) {
     this.cargando.set(true);
-    this.inspeccionService.listar(this.filtros, pagina).subscribe({
+    this.filtrosAplicados = { ...this.filtros };
+    this.actualizaciones = 0;
+    this.inspeccionService.listar(this.filtrosAplicados, pagina).subscribe({
       next: (res) => {
         this.resultado.set(res);
         this.cargando.set(false);
+        this.programarActualizacion();
       },
       error: (err) => {
         this.error.set(this.textoError(err, 'No se pudo cargar el historial.'));

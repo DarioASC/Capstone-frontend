@@ -68,3 +68,5 @@ td.vacio { text-align: center; padding: 15px; }
 td[data-label="Fecha"] { white-space: nowrap; }
 td[data-label="Estado"] { white-space: nowrap; }
 td[data-label="Estado"] .btn.mini { margin-left: 6px; background: #b45309; }
+
+.aviso-actualizando { margin: 4px 0 10px; font-size: 13px; color: var(--texto-suave); }
