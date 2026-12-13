@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://capstone-backend-idy5.onrender.com/:path*" },
+    { "source": "/api/:path*", "destination": "https://srife-apim-dasc.azure-api.net/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
